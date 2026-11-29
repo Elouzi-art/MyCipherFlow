@@ -1,20 +1,38 @@
-# Rapport 03
+# Rapport 03 — Guide de l'application
 
-**Statut :** Dossier réservé au prochain rapport.
+**Sujet :** analyse et documentation de la page Guide de CipherFlow.  
+**Équipe :** Mohamed El Bouchir, Bilal Akensouss, Mohammed Alhayane et **Salane Elouzi**.
 
-## Contenu attendu
+## Fichiers
 
-- `Rapport_03.pdf` — version finale à transmettre à l'enseignant.
-- `main.tex` — source LaTeX du rapport.
-- `images/` — captures d'écran, schémas et illustrations propres à cette période.
+- [Rapport_03.pdf](./Rapport_03.pdf) — rapport compilé (généré automatiquement à partir de la source LaTeX).
+- [main.tex](./main.tex) — source LaTeX.
+- [images/](./images/) — emplacements réservés aux captures d'écran réelles.
 
-## Plan de rédaction
+## Captures à ajouter
 
-1. Objectifs de la période.
-2. Travaux effectivement réalisés.
-3. Résultats obtenus et éléments vérifiables.
-4. Difficultés rencontrées et solutions apportées.
-5. État d'avancement et travail restant.
-6. Prochaines étapes.
+Placer les fichiers PNG suivants dans le dossier `images/` :
 
-Les dates, résultats, tests et références de commits seront renseignés au moment de préparer le rapport.
+- `guide-overview.png`
+- `guide-navigation.png`
+- `guide-introduction.png`
+- `guide-getting-started.png`
+- `guide-pipeline.png`
+- `guide-algorithms.png`
+- `guide-animations.png`
+- `guide-recipes-faq.png`
+- `guide-responsive-desktop.png`
+- `guide-responsive-mobile.png`
+
+La source LaTeX affiche un cadre de remplacement tant qu'une capture correspondante n'est pas présente.
+
+## Compilation locale
+
+Depuis ce dossier :
+
+```bash
+pdflatex main.tex
+pdflatex main.tex
+```
+
+Le workflow GitHub Actions du dépôt compile également le PDF lorsqu'on modifie `main.tex` ou les images du rapport.
