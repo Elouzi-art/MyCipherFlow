@@ -2,194 +2,126 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the saved theme (or the OS preference) before first paint to avoid a flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('cipherflow-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) { document.documentElement.dataset.theme = 'light'; }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CipherFlow — Animated Algorithm Pipeline Workbench</title>
     <meta name="description" content="An educational workbench that visualizes every step of data transformations and introductory cryptographic operations." />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        --bg: #f8fafc;
-        --surface: #ffffff;
-        --text: #0f172a;
-        --muted: #475569;
-        --faint: #94a3b8;
-        --border: #e2e8f0;
-        --accent: #0284c7;
-        --accent-hover: #0369a1;
-        --accent-soft: #e0f2fe;
-        --dark: #0f172a;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0b1220;
-          --surface: #111a2e;
-          --text: #f1f5f9;
-          --muted: #94a3b8;
-          --faint: #64748b;
-          --border: #1e293b;
-          --accent: #38bdf8;
-          --accent-hover: #7dd3fc;
-          --accent-soft: #0c2a43;
-          --dark: #020617;
-        }
-      }
-      * { box-sizing: border-box; margin: 0; }
-      html { scroll-behavior: smooth; }
-      body {
-        font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-      }
-      h1, h2, h3, .brand { font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
-      code, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
-      a { color: inherit; text-decoration: none; }
-      .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-
-      header.top {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 16px 0;
-      }
-      .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-      .top nav { display: flex; gap: 24px; align-items: center; font-size: 0.9rem; font-weight: 500; color: var(--muted); }
-      .top nav a:hover { color: var(--text); }
-
-      .btn {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 12px 22px; border-radius: 10px;
-        font-weight: 600; font-size: 0.95rem; border: 1px solid transparent;
-        transition: background 0.15s, border-color 0.15s;
-      }
-      .btn-primary { background: var(--accent); color: #fff; }
-      .btn-primary:hover { background: var(--accent-hover); }
-      .btn-outline { border-color: var(--border); background: var(--surface); color: var(--text); }
-      .btn-outline:hover { border-color: var(--accent); }
-      .btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-      .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
-      .eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
-      h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.03em; margin: 14px 0 18px; }
-      .lead { color: var(--muted); font-size: 1.05rem; max-width: 520px; }
-      .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-
-      .preview { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
-      .preview .label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
-      .node { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
-      .node .n { font-family: "JetBrains Mono", monospace; font-size: 0.75rem; font-weight: 600; color: var(--accent); }
-      .node strong { display: block; font-size: 0.9rem; }
-      .node small { color: var(--muted); font-size: 0.78rem; }
-      .link { width: 1px; height: 16px; margin-left: 28px; background: var(--border); }
-      .out { margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--dark); }
-      .out span { display: block; font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; font-weight: 600; }
-      .out code { display: block; margin-top: 4px; color: #7dd3fc; font-size: 0.9rem; word-break: break-all; }
-
-      section.block { padding: 40px 0; }
-      section.block h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
-      section.block > .wrap > p.sub { color: var(--muted); margin-top: 4px; }
-      .grid { display: grid; gap: 16px; margin-top: 22px; }
-      .g3 { grid-template-columns: repeat(3, 1fr); }
-      .g4 { grid-template-columns: repeat(4, 1fr); }
-      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
-      .card h3 { font-size: 1.02rem; margin-top: 10px; }
-      .card p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-      .step-n { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 8px; }
-      .tag { display: inline-block; font-size: 0.7rem; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--border); padding: 2px 10px; border-radius: 999px; }
-
-      .final { margin: 24px 0 8px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 44px 24px; }
-      .final h2 { font-size: 1.6rem; }
-      .final p { color: var(--muted); margin: 8px 0 22px; }
-
-      footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 24px 0 40px; color: var(--faint); font-size: 0.8rem; }
-
-      @media (max-width: 860px) {
-        .hero { grid-template-columns: 1fr; padding-top: 40px; }
-        .g3, .g4 { grid-template-columns: 1fr 1fr; }
-      }
-      @media (max-width: 560px) {
-        .g3, .g4 { grid-template-columns: 1fr; }
-        .top nav a.hide-sm { display: none; }
-      }
-      @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Same stylesheet as the playground and the guide: one design system -->
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
-  <body>
-    <div class="wrap">
-      <header class="top">
-        <a href="./" class="brand">CipherFlow</a>
-        <nav>
-          <a href="#how" class="hide-sm">How it works</a>
-          <a href="#operations" class="hide-sm">Operations</a>
-          <a href="app.html" class="btn btn-primary" style="padding:8px 16px;font-size:0.85rem">Open the app</a>
-        </nav>
-      </header>
+  <body class="bg-ctp-mantle text-ctp-text antialiased">
+    <!-- Header: identical structure to the playground TopBar -->
+    <header class="sticky top-0 z-30 flex items-center justify-between gap-8 border-b border-ctp-surface0 bg-ctp-base/95 px-6 py-3.5 backdrop-blur-sm">
+      <a href="./" class="font-display text-lg font-bold tracking-tight text-ctp-text whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">CipherFlow</a>
 
+      <nav class="hidden items-center gap-6 text-sm font-medium text-ctp-subtext0 sm:flex">
+        <a href="#how" class="whitespace-nowrap transition-colors hover:text-ctp-text">How it works</a>
+        <a href="#operations" class="whitespace-nowrap transition-colors hover:text-ctp-text">Operations</a>
+        <a href="guide.html" class="whitespace-nowrap transition-colors hover:text-ctp-text">Guide</a>
+      </nav>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="theme-toggle" type="button" aria-label="Switch theme" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ctp-surface0 text-ctp-subtext0 transition-colors hover:bg-ctp-surface0/60 hover:text-ctp-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">
+          <!-- moon (shown in light mode) -->
+          <svg class="block h-4 w-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <!-- sun (shown in dark mode) -->
+          <svg class="hidden h-4 w-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>
+        </button>
+        <a href="app.html" class="inline-flex items-center gap-2 rounded-lg bg-ctp-blue px-4 py-2 text-xs font-semibold text-ctp-base transition-colors hover:bg-ctp-lavender whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">Open the app</a>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl px-4 sm:px-6">
       <!-- HERO -->
-      <section class="hero">
+      <section class="grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
         <div>
-          <span class="eyebrow">Animated algorithm pipeline workbench</span>
-          <h1>Make every transformation visible.</h1>
-          <p class="lead">
+          <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-blue">Animated algorithm pipeline workbench</span>
+          <h1 class="font-display mt-3 text-4xl font-bold leading-[1.1] tracking-tight text-ctp-text sm:text-5xl">Make every transformation visible.</h1>
+          <p class="mt-4 max-w-lg text-base leading-relaxed text-ctp-subtext0">
             CipherFlow is an educational workbench for chaining text transformations and
             introductory cryptographic operations. Instead of hiding the process behind an
             instant result, it shows what each step does to your data.
           </p>
-          <div class="cta">
-            <a href="app.html" class="btn btn-primary">&#9654;&nbsp; Open the Workbench</a>
-            <a href="#how" class="btn btn-outline">See how it works</a>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="app.html" class="inline-flex items-center gap-2 rounded-lg bg-ctp-blue px-5 py-2.5 text-sm font-semibold text-ctp-base transition-colors hover:bg-ctp-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">Open the Workbench</a>
+            <a href="guide.html" class="inline-flex items-center gap-2 rounded-lg border border-ctp-surface0 bg-ctp-base px-5 py-2.5 text-sm font-semibold text-ctp-text transition-colors hover:border-ctp-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">Read the Guide</a>
           </div>
         </div>
 
-        <div class="preview" aria-label="Example transformation pipeline">
-          <div class="label">Example pipeline</div>
-          <div class="node"><span class="n">01</span><div><strong>Caesar Cipher</strong><small>Shift +3</small></div></div>
-          <div class="link"></div>
-          <div class="node"><span class="n">02</span><div><strong>Base64</strong><small>Encode</small></div></div>
-          <div class="out"><span>Input &rarr; Output</span><code>HELLO LAB &rarr; S0hPT08gT0RF</code></div>
+        <!-- Example pipeline: same card language as the playground RecipePipeline -->
+        <div class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5" aria-label="Example transformation pipeline">
+          <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-overlay2">Example pipeline</div>
+          <div class="mt-3 flex items-center gap-3 rounded-lg border border-ctp-blue/30 bg-ctp-mantle px-4 py-3">
+            <span class="font-mono text-xs font-semibold text-ctp-blue">01</span>
+            <div><strong class="block text-sm text-ctp-text">Caesar Cipher</strong><small class="text-xs text-ctp-subtext0">Shift +3</small></div>
+          </div>
+          <div class="ml-7 h-4 w-px bg-ctp-blue/40"></div>
+          <div class="flex items-center gap-3 rounded-lg border border-ctp-blue/30 bg-ctp-mantle px-4 py-3">
+            <span class="font-mono text-xs font-semibold text-ctp-blue">02</span>
+            <div><strong class="block text-sm text-ctp-text">Base64</strong><small class="text-xs text-ctp-subtext0">Encode</small></div>
+          </div>
+          <div class="mt-3 rounded-lg bg-ctp-crust px-4 py-3">
+            <span class="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-overlay2">Input → Output</span>
+            <code class="mt-1 block break-all font-mono text-sm text-ctp-sapphire">HELLO LAB → S0hPT1IgT0RF</code>
+          </div>
         </div>
       </section>
-    </div>
 
-    <!-- HOW IT WORKS -->
-    <section class="block" id="how">
-      <div class="wrap">
-        <h2>How it works</h2>
-        <div class="grid g3">
-          <div class="card"><span class="step-n">01</span><h3>Input &amp; configure</h3><p>Type your data, pick an operation and adjust its parameters.</p></div>
-          <div class="card"><span class="step-n">02</span><h3>Inspect the trace</h3><p>Play the animation frame by frame and read what each step does.</p></div>
-          <div class="card"><span class="step-n">03</span><h3>Build a recipe</h3><p>Chain operations into a pipeline, save it and reload it later.</p></div>
+      <!-- HOW IT WORKS -->
+      <section id="how" class="scroll-mt-20 py-10">
+        <h2 class="font-display text-2xl font-bold tracking-tight">How it works</h2>
+        <div class="mt-5 grid gap-4 md:grid-cols-3">
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5"><span class="rounded-md bg-ctp-blue/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-blue">01</span><h3 class="font-display mt-3 text-base font-semibold">Input &amp; configure</h3><p class="mt-1 text-sm text-ctp-subtext0">Type your data, pick an operation and adjust its parameters.</p></div>
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5"><span class="rounded-md bg-ctp-blue/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-blue">02</span><h3 class="font-display mt-3 text-base font-semibold">Inspect the trace</h3><p class="mt-1 text-sm text-ctp-subtext0">Play the animation frame by frame and read what each step does.</p></div>
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5"><span class="rounded-md bg-ctp-blue/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-blue">03</span><h3 class="font-display mt-3 text-base font-semibold">Build a recipe</h3><p class="mt-1 text-sm text-ctp-subtext0">Chain operations into a pipeline, save it and reload it later.</p></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- OPERATIONS -->
-    <section class="block" id="operations">
-      <div class="wrap">
-        <h2>Built-in operations</h2>
-        <p class="sub">Four operations to start with, and the structure is built to add more.</p>
-        <div class="grid g4">
-          <a href="app.html" class="card"><span class="tag">Cipher</span><h3>Caesar Cipher</h3><p>Shifts each letter by a fixed offset around the alphabet.</p></a>
-          <a href="app.html" class="card"><span class="tag">Encoding</span><h3>Base64</h3><p>Converts between 8-bit bytes and 6-bit Base64 symbols.</p></a>
-          <a href="app.html" class="card"><span class="tag">Bitwise</span><h3>XOR Cipher</h3><p>Applies bitwise XOR between each byte and a repeating key.</p></a>
-          <a href="app.html" class="card"><span class="tag">Text</span><h3>Reverse Text</h3><p>Reverses character order using two pointers moving inward.</p></a>
+      <!-- OPERATIONS -->
+      <section id="operations" class="scroll-mt-20 py-10">
+        <h2 class="font-display text-2xl font-bold tracking-tight">Built-in operations</h2>
+        <p class="mt-1 text-sm text-ctp-subtext0">Four operations to start with, and the structure is built to add more.</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5 transition-colors hover:border-ctp-blue"><span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Cipher</span><h3 class="font-display mt-3 text-base font-semibold">Caesar Cipher</h3><p class="mt-1 text-sm text-ctp-subtext0">Shifts each letter by a fixed offset around the alphabet.</p></a>
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5 transition-colors hover:border-ctp-blue"><span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Encoding</span><h3 class="font-display mt-3 text-base font-semibold">Base64</h3><p class="mt-1 text-sm text-ctp-subtext0">Converts between 8-bit bytes and 6-bit Base64 symbols.</p></a>
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5 transition-colors hover:border-ctp-blue"><span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Bitwise</span><h3 class="font-display mt-3 text-base font-semibold">XOR Cipher</h3><p class="mt-1 text-sm text-ctp-subtext0">Applies bitwise XOR between each byte and a repeating key.</p></a>
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base p-5 transition-colors hover:border-ctp-blue"><span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Text</span><h3 class="font-display mt-3 text-base font-semibold">Reverse Text</h3><p class="mt-1 text-sm text-ctp-subtext0">Reverses character order using two pointers moving inward.</p></a>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- FINAL CTA -->
-    <div class="wrap">
-      <div class="final">
-        <h2>Ready to try it?</h2>
-        <p>Open the workbench and watch your first pipeline run.</p>
-        <a href="app.html" class="btn btn-primary">&#9654;&nbsp; Launch CipherFlow</a>
+      <!-- FINAL CTA -->
+      <section class="py-10">
+        <div class="rounded-xl border border-ctp-surface0 bg-ctp-base px-6 py-12 text-center">
+          <h2 class="font-display text-2xl font-bold tracking-tight">Ready to try it?</h2>
+          <p class="mx-auto mt-2 max-w-md text-sm text-ctp-subtext0">Open the workbench and watch your first pipeline run, or read the guide first.</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="app.html" class="inline-flex items-center gap-2 rounded-lg bg-ctp-blue px-5 py-2.5 text-sm font-semibold text-ctp-base transition-colors hover:bg-ctp-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">Launch CipherFlow</a>
+            <a href="guide.html" class="inline-flex items-center gap-2 rounded-lg border border-ctp-surface0 bg-ctp-base px-5 py-2.5 text-sm font-semibold text-ctp-text transition-colors hover:border-ctp-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue">Read the Guide</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-6 border-t border-ctp-surface0 px-6 py-6 text-xs text-ctp-overlay2">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span>CipherFlow is an educational project. Its operations demonstrate transformation workflows and must not be used as a production cryptographic security toolkit.</span>
+        <a href="https://github.com/mohamed-el-bouchir/cipherflow" class="shrink-0 font-medium text-ctp-subtext0 transition-colors hover:text-ctp-text">GitHub</a>
       </div>
-      <footer>
-        CipherFlow is an educational project. Its operations demonstrate transformation workflows
-        and must not be used as a production cryptographic security toolkit.
-      </footer>
-    </div>
+    </footer>
+
+    <script type="module" src="/src/landing.ts"></script>
   </body>
 </html>

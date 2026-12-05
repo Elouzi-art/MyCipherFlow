@@ -99,6 +99,9 @@
   --color-ctp-crust: var(--ctp-crust);
 }
 
+/* `dark:` utilities follow our data-theme switch (used by the landing page icons). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
