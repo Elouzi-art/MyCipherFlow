@@ -1,7 +1,6 @@
 import {useEffect, useMemo, useState} from 'react';
 import {ALGORITHM_MAP, executePipeline, PRESET_RECIPES} from './algorithms/registry';
 import type {AlgorithmDefinition, PresetRecipe, RecipeStep} from './algorithms/types';
-import {AddOperationModal} from './components/AddOperationModal';
 import {AnimationStage} from './components/AnimationStage';
 import {InputPanel, OutputPanel} from './components/IOPanels';
 import {RecipePipeline} from './components/RecipePipeline';
@@ -44,8 +43,6 @@ function loadStoredRecipes(): PresetRecipe[] {
 }
 
 export default function App() {
-  const [addOpOpen, setAddOpOpen] = useState(false);
-
   const [recipeDropMode, setRecipeDropMode] = useState<'replace' | 'add'>('replace');
 
   const [input, setInput] = useState(PRESET_RECIPES[0].sampleInput);
@@ -299,14 +296,13 @@ export default function App() {
             }}
           />
 
-          {/* 2. Recipe Under Input (with Add Operation Popup, Drag & Drop, Decrypt Mode, Reverse Order, Save as Recipe) */}
+          {/* 2. Recipe Under Input (Drag & Drop, Decrypt Mode, Reverse Order, Save as Recipe) */}
           <RecipePipeline
             executedSteps={executedSteps}
             activeStepIndex={safeStepIndex}
             isDecryptMode={isDecryptMode}
             onToggleDecryptMode={handleToggleDecryptMode}
             onReverseOperations={handleReverseOperations}
-            onOpenAddOperation={() => setAddOpOpen(true)}
             onSelectStep={handleSelectStep}
             onUpdateParam={handleUpdateParam}
             onToggleStep={handleToggleStep}
@@ -362,12 +358,6 @@ export default function App() {
           />
         </main>
       </div>
-
-      <AddOperationModal
-        open={addOpOpen}
-        onClose={() => setAddOpOpen(false)}
-        onSelectOperation={handleAddOperation}
-      />
     </div>
   );
 }

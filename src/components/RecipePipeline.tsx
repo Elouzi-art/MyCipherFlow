@@ -9,7 +9,6 @@ import {
   EyeOff,
   GripVertical,
   Lock,
-  Plus,
   Trash2,
   Unlock,
 } from 'lucide-react';
@@ -26,7 +25,6 @@ interface RecipePipelineProps {
   isDecryptMode: boolean;
   onToggleDecryptMode: (decrypt: boolean) => void;
   onReverseOperations: () => void;
-  onOpenAddOperation: () => void;
   onSelectStep: (index: number) => void;
   onUpdateParam: (instanceId: string, key: string, value: any) => void;
   onToggleStep: (instanceId: string) => void;
@@ -51,7 +49,6 @@ export function RecipePipeline({
   isDecryptMode,
   onToggleDecryptMode,
   onReverseOperations,
-  onOpenAddOperation,
   onSelectStep,
   onUpdateParam,
   onToggleStep,
@@ -147,16 +144,6 @@ export function RecipePipeline({
               <span>Saved "{justSavedName}"</span>
             </span>
           )}
-
-          {/* Add Operation Popup Trigger */}
-          <button
-            type="button"
-            onClick={onOpenAddOperation}
-            className="inline-flex items-center gap-1.5 rounded-md bg-ctp-blue px-3 py-1.5 text-xs font-semibold text-ctp-base transition-colors hover:bg-ctp-lavender whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Operation</span>
-          </button>
 
           {executedSteps.length > 0 && (
             <>
@@ -273,18 +260,10 @@ export function RecipePipeline({
       )}
 
       {executedSteps.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-ctp-surface0 bg-ctp-mantle/60 px-4 py-8 text-center">
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-ctp-surface0 bg-ctp-mantle/60 px-4 py-8 text-center">
           <p className="text-xs text-ctp-subtext0">
-            Your recipe is empty. Drag an operation or recipe from the sidebar, or click below.
+            Your recipe is empty. Drag an operation or recipe from the sidebar, or click + to start.
           </p>
-          <button
-            type="button"
-            onClick={onOpenAddOperation}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-ctp-surface0 bg-ctp-base px-3.5 py-2 text-xs font-semibold text-ctp-text hover:border-ctp-blue hover:text-ctp-blue"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add First Operation</span>
-          </button>
         </div>
       ) : (
         <div className="flex flex-wrap items-stretch gap-3">

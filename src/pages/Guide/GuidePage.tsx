@@ -129,7 +129,7 @@ export function GuidePage() {
           <GuideCard number="A" title="Your first transformation" description="A simple workflow from input to output.">
             <div className="guide-steps">
               <Step number="1" title="Enter your input">Type or paste text in the Input panel. The character and byte counters help you inspect the data size.</Step>
-              <Step number="2" title="Add an operation">Drag an operation from the retractable <b>Operations</b> sidebar (or click <b>+</b>), or use <b>Add Operation</b> in the Recipe panel.</Step>
+              <Step number="2" title="Add an operation">Drag an operation from the retractable <b>Operations</b> sidebar onto the pipeline, or click <b>+</b> to append it.</Step>
               <Step number="3" title="Configure the operation">Adjust its parameters directly in the operation card. The pipeline updates as you change them.</Step>
               <Step number="4" title="Inspect the result">Use the Animation Stage to follow the transformation, then review the final output panel.</Step>
             </div>
