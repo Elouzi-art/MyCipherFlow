@@ -7,7 +7,7 @@ import {
   Check,
   Eye,
   EyeOff,
-  FolderOpen,
+  GripVertical,
   Lock,
   Plus,
   Trash2,
@@ -16,11 +16,13 @@ import {
 import {motion} from 'motion/react';
 import {useState} from 'react';
 import type {ExecutedStep} from '../algorithms/types';
+import {DRAG_OP_MIME, DRAG_RECIPE_MIME} from './WorkbenchSidebar';
+
+const DRAG_STEP_MIME = 'application/x-cipherflow-step';
 
 interface RecipePipelineProps {
   executedSteps: ExecutedStep[];
   activeStepIndex: number;
-  savedCount: number;
   isDecryptMode: boolean;
   onToggleDecryptMode: (decrypt: boolean) => void;
   onReverseOperations: () => void;
@@ -29,10 +31,12 @@ interface RecipePipelineProps {
   onUpdateParam: (instanceId: string, key: string, value: any) => void;
   onToggleStep: (instanceId: string) => void;
   onMoveStep: (index: number, direction: -1 | 1) => void;
+  onReorderStep: (fromIndex: number, toIndex: number) => void;
+  onDropAlgorithm: (algorithmId: string, insertIndex?: number) => void;
+  onDropRecipe: (recipeId: string, insertIndex?: number) => void;
   onRemoveStep: (instanceId: string) => void;
   onClearRecipe: () => void;
   onSaveRecipe: (name: string, description: string) => void;
-  onOpenRecipes: () => void;
 }
 
 function truncateMiddle(text: string, max = 14): string {
@@ -44,7 +48,6 @@ function truncateMiddle(text: string, max = 14): string {
 export function RecipePipeline({
   executedSteps,
   activeStepIndex,
-  savedCount,
   isDecryptMode,
   onToggleDecryptMode,
   onReverseOperations,
@@ -53,15 +56,54 @@ export function RecipePipeline({
   onUpdateParam,
   onToggleStep,
   onMoveStep,
+  onReorderStep,
+  onDropAlgorithm,
+  onDropRecipe,
   onRemoveStep,
   onClearRecipe,
   onSaveRecipe,
-  onOpenRecipes,
 }: RecipePipelineProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [recipeName, setRecipeName] = useState('');
   const [recipeDesc, setRecipeDesc] = useState('');
   const [justSavedName, setJustSavedName] = useState<string | null>(null);
+  const [isContainerDragOver, setIsContainerDragOver] = useState(false);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
+
+  function handleContainerDragOver(e: React.DragEvent) {
+    const types = e.dataTransfer.types;
+    if (types.includes(DRAG_OP_MIME) || types.includes(DRAG_RECIPE_MIME) || types.includes(DRAG_STEP_MIME)) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = types.includes(DRAG_STEP_MIME) ? 'move' : 'copy';
+      setIsContainerDragOver(true);
+    }
+  }
+
+  function handleContainerDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setIsContainerDragOver(false);
+    setDragOverIdx(null);
+
+    const recipeId = e.dataTransfer.getData(DRAG_RECIPE_MIME);
+    if (recipeId) {
+      onDropRecipe(recipeId);
+      return;
+    }
+
+    const opId = e.dataTransfer.getData(DRAG_OP_MIME);
+    if (opId) {
+      onDropAlgorithm(opId);
+      return;
+    }
+
+    const stepStr = e.dataTransfer.getData(DRAG_STEP_MIME);
+    if (stepStr !== '' && !isDecryptMode) {
+      const fromIdx = Number(stepStr);
+      if (!Number.isNaN(fromIdx) && executedSteps.length > 0) {
+        onReorderStep(fromIdx, executedSteps.length - 1);
+      }
+    }
+  }
 
   function handleConfirmSave(e: React.FormEvent) {
     e.preventDefault();
@@ -76,7 +118,19 @@ export function RecipePipeline({
   }
 
   return (
-    <section className="rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
+    <section
+      onDragOver={handleContainerDragOver}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setIsContainerDragOver(false);
+          setDragOverIdx(null);
+        }
+      }}
+      onDrop={handleContainerDrop}
+      className={`rounded-xl border bg-ctp-base p-4 transition-colors ${
+        isContainerDragOver ? 'border-ctp-blue ring-2 ring-ctp-blue/25' : 'border-ctp-surface0'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div className="flex flex-wrap items-baseline gap-3">
           <h2 className="font-display text-sm font-semibold text-ctp-text">Recipe</h2>
@@ -157,15 +211,6 @@ export function RecipePipeline({
             </>
           )}
 
-          <button
-            type="button"
-            onClick={onOpenRecipes}
-            className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1.5 text-xs font-medium text-ctp-subtext1 transition-colors hover:bg-ctp-mantle whitespace-nowrap shrink-0"
-          >
-            <FolderOpen className="h-3.5 w-3.5 text-ctp-subtext0" />
-            <span>Recipes ({savedCount})</span>
-          </button>
-
           {executedSteps.length > 0 && (
             <button
               type="button"
@@ -230,7 +275,7 @@ export function RecipePipeline({
       {executedSteps.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-ctp-surface0 bg-ctp-mantle/60 px-4 py-8 text-center">
           <p className="text-xs text-ctp-subtext0">
-            Your recipe is empty. Add one or more operations to build an animated transformation chain.
+            Your recipe is empty. Drag an operation or recipe from the sidebar, or click below.
           </p>
           <button
             type="button"
@@ -245,13 +290,56 @@ export function RecipePipeline({
         <div className="flex flex-wrap items-stretch gap-3">
           {executedSteps.map((item, idx) => {
             const isSelected = idx === activeStepIndex;
+            const isCardDragOver = dragOverIdx === idx;
             const {step, effectiveParams, isInverted, algorithm, trace, input, output} = item;
 
             return (
               <div key={`${step.instanceId}-${idx}`} className="flex items-center gap-3">
-                <motion.div
-                  layout
-                  transition={{type: 'spring', stiffness: 320, damping: 28}}
+                <div
+                  draggable={!isDecryptMode}
+                  onDragStart={(e) => {
+                    if (isDecryptMode) return;
+                    e.stopPropagation();
+                    e.dataTransfer.setData(DRAG_STEP_MIME, String(idx));
+                    e.dataTransfer.effectAllowed = 'move';
+                  }}
+                  onDragOver={(e) => {
+                    const types = e.dataTransfer.types;
+                    if (types.includes(DRAG_STEP_MIME) || types.includes(DRAG_OP_MIME) || types.includes(DRAG_RECIPE_MIME)) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setDragOverIdx(idx);
+                    }
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverIdx === idx) setDragOverIdx(null);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsContainerDragOver(false);
+                    setDragOverIdx(null);
+
+                    const recipeId = e.dataTransfer.getData(DRAG_RECIPE_MIME);
+                    if (recipeId) {
+                      onDropRecipe(recipeId, idx);
+                      return;
+                    }
+
+                    const opId = e.dataTransfer.getData(DRAG_OP_MIME);
+                    if (opId) {
+                      onDropAlgorithm(opId, idx);
+                      return;
+                    }
+
+                    const stepStr = e.dataTransfer.getData(DRAG_STEP_MIME);
+                    if (stepStr !== '' && !isDecryptMode) {
+                      const fromIdx = Number(stepStr);
+                      if (!Number.isNaN(fromIdx)) {
+                        onReorderStep(fromIdx, idx);
+                      }
+                    }
+                  }}
                   onClick={() => onSelectStep(idx)}
                   role="button"
                   tabIndex={0}
@@ -262,19 +350,24 @@ export function RecipePipeline({
                     }
                   }}
                   className={`flex min-w-60 max-w-72 cursor-pointer flex-col justify-between rounded-lg border p-3 transition-colors ${
-                    isSelected
-                      ? isDecryptMode
-                        ? 'border-ctp-peach bg-ctp-yellow/10'
-                        : 'border-ctp-blue bg-ctp-blue/10'
-                      : step.enabled
-                        ? 'border-ctp-surface0 bg-ctp-base hover:border-ctp-surface1'
-                        : 'border-ctp-surface0 bg-ctp-mantle opacity-65'
+                    isCardDragOver
+                      ? 'border-ctp-blue ring-2 ring-ctp-blue/40 bg-ctp-blue/10'
+                      : isSelected
+                        ? isDecryptMode
+                          ? 'border-ctp-peach bg-ctp-yellow/10'
+                          : 'border-ctp-blue bg-ctp-blue/10'
+                        : step.enabled
+                          ? 'border-ctp-surface0 bg-ctp-base hover:border-ctp-surface1'
+                          : 'border-ctp-surface0 bg-ctp-mantle opacity-65'
                   }`}
                 >
                   {/* Step Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
+                        {!isDecryptMode && (
+                          <GripVertical className="h-3.5 w-3.5 shrink-0 cursor-grab text-ctp-overlay1 active:cursor-grabbing" />
+                        )}
                         <span className="font-mono text-xs font-medium text-ctp-overlay2 tabular-nums">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
@@ -403,7 +496,7 @@ export function RecipePipeline({
                       })}
                     </div>
                   )}
-                </motion.div>
+                </div>
 
                 {/* Animated connector arrow between stages */}
                 {idx < executedSteps.length - 1 && (

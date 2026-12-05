@@ -4,9 +4,9 @@ import type {AlgorithmDefinition, PresetRecipe, RecipeStep} from './algorithms/t
 import {AddOperationModal} from './components/AddOperationModal';
 import {AnimationStage} from './components/AnimationStage';
 import {InputPanel, OutputPanel} from './components/IOPanels';
-import {PresetsView} from './components/PresetsView';
 import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
+import {WorkbenchSidebar} from './components/WorkbenchSidebar';
 
 const SAVED_RECIPES_KEY = 'cipherflow_saved_recipes_v1';
 
@@ -44,8 +44,9 @@ function loadStoredRecipes(): PresetRecipe[] {
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'workbench' | 'presets'>('workbench');
   const [addOpOpen, setAddOpOpen] = useState(false);
+
+  const [recipeDropMode, setRecipeDropMode] = useState<'replace' | 'add'>('replace');
 
   const [input, setInput] = useState(PRESET_RECIPES[0].sampleInput);
   const [recipeSteps, setRecipeSteps] = useState<RecipeStep[]>(() => getInitialRecipe());
@@ -102,16 +103,20 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [isPlaying, speed, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
 
-  function handleAddOperation(algo: AlgorithmDefinition) {
+  function handleAddOperation(algo: AlgorithmDefinition, insertIndex?: number) {
     const newStep = createStepInstance(algo);
     setRecipeSteps((prev) => {
-      const next = [...prev, newStep];
-      setActiveStepIndex(isDecryptMode ? 0 : next.length - 1);
+      const next = [...prev];
+      const target =
+        insertIndex === undefined || insertIndex < 0 || insertIndex > next.length
+          ? next.length
+          : insertIndex;
+      next.splice(target, 0, newStep);
+      setActiveStepIndex(isDecryptMode ? 0 : target);
       return next;
     });
     setFrameIndex(0);
     setIsPlaying(false);
-    setActiveView('workbench');
   }
 
   function handleUpdateParam(instanceId: string, key: string, value: any) {
@@ -137,15 +142,26 @@ export default function App() {
   }
 
   function handleMoveStep(index: number, direction: -1 | 1) {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= recipeSteps.length) return;
+    handleReorderStep(index, index + direction);
+  }
+
+  function handleReorderStep(fromIndex: number, toIndex: number) {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      fromIndex >= recipeSteps.length ||
+      toIndex < 0 ||
+      toIndex >= recipeSteps.length
+    ) {
+      return;
+    }
     setRecipeSteps((prev) => {
       const copy = [...prev];
-      const [moved] = copy.splice(index, 1);
-      copy.splice(targetIndex, 0, moved);
+      const [moved] = copy.splice(fromIndex, 1);
+      copy.splice(toIndex, 0, moved);
       return copy;
     });
-    setActiveStepIndex(targetIndex);
+    setActiveStepIndex(toIndex);
     setFrameIndex(0);
     setIsPlaying(false);
   }
@@ -207,7 +223,7 @@ export default function App() {
     setIsPlaying(false);
   }
 
-  function handleLoadPreset(preset: PresetRecipe) {
+  function handleLoadPreset(preset: PresetRecipe, insertIndex?: number) {
     const steps = preset.steps
       .map((s) => {
         const algo = ALGORITHM_MAP[s.algorithmId];
@@ -215,13 +231,35 @@ export default function App() {
       })
       .filter((s): s is RecipeStep => s !== null);
 
-    setInput(preset.sampleInput);
-    setRecipeSteps(steps);
-    setIsDecryptMode(preset.mode === 'decrypt');
-    setActiveStepIndex(0);
+    if (recipeDropMode === 'add') {
+      setRecipeSteps((prev) => {
+        const next = [...prev];
+        const target =
+          insertIndex === undefined || insertIndex < 0 || insertIndex > next.length
+            ? next.length
+            : insertIndex;
+        next.splice(target, 0, ...steps);
+        setActiveStepIndex(isDecryptMode ? 0 : target);
+        return next;
+      });
+    } else {
+      setInput(preset.sampleInput);
+      setRecipeSteps(steps);
+      setIsDecryptMode(preset.mode === 'decrypt');
+      setActiveStepIndex(0);
+    }
     setFrameIndex(0);
     setIsPlaying(false);
-    setActiveView('workbench');
+  }
+
+  function handleDropAlgorithmId(algoId: string, insertIndex?: number) {
+    const algo = ALGORITHM_MAP[algoId];
+    if (algo) handleAddOperation(algo, insertIndex);
+  }
+
+  function handleDropRecipeId(recipeId: string, insertIndex?: number) {
+    const recipe = [...savedRecipes, ...PRESET_RECIPES].find((r) => r.id === recipeId);
+    if (recipe) handleLoadPreset(recipe, insertIndex);
   }
 
   function handleTogglePlay() {
@@ -236,24 +274,21 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-ctp-mantle text-ctp-text">
       <TopBar
-        activeView={activeView}
-        onSelectView={setActiveView}
         isPlaying={isPlaying}
         canPlay={Boolean(activeExecution)}
         onTogglePlay={handleTogglePlay}
       />
 
-      {activeView === 'presets' ? (
-        <main className="flex-1">
-          <PresetsView
-            savedRecipes={savedRecipes}
-            onLoadPreset={handleLoadPreset}
-            onDeleteSavedRecipe={handleDeleteSavedRecipe}
-            onBackToWorkbench={() => setActiveView('workbench')}
-          />
-        </main>
-      ) : (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 sm:p-6">
+      <div className="flex flex-1 flex-col lg:flex-row">
+        <WorkbenchSidebar
+          savedRecipes={savedRecipes}
+          recipeDropMode={recipeDropMode}
+          onChangeRecipeDropMode={setRecipeDropMode}
+          onAddOperation={(algo) => handleAddOperation(algo)}
+          onLoadPreset={(preset) => handleLoadPreset(preset)}
+          onDeleteSavedRecipe={handleDeleteSavedRecipe}
+        />
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-4 sm:p-6">
           {/* 1. Input Box on Top */}
           <InputPanel
             input={input}
@@ -264,11 +299,10 @@ export default function App() {
             }}
           />
 
-          {/* 2. Recipe Under Input (with Add Operation Popup, Decrypt Mode, Reverse Order, Save as Recipe) */}
+          {/* 2. Recipe Under Input (with Add Operation Popup, Drag & Drop, Decrypt Mode, Reverse Order, Save as Recipe) */}
           <RecipePipeline
             executedSteps={executedSteps}
             activeStepIndex={safeStepIndex}
-            savedCount={savedRecipes.length + PRESET_RECIPES.length}
             isDecryptMode={isDecryptMode}
             onToggleDecryptMode={handleToggleDecryptMode}
             onReverseOperations={handleReverseOperations}
@@ -277,10 +311,12 @@ export default function App() {
             onUpdateParam={handleUpdateParam}
             onToggleStep={handleToggleStep}
             onMoveStep={handleMoveStep}
+            onReorderStep={handleReorderStep}
+            onDropAlgorithm={handleDropAlgorithmId}
+            onDropRecipe={handleDropRecipeId}
             onRemoveStep={handleRemoveStep}
             onClearRecipe={handleClearRecipe}
             onSaveRecipe={handleSaveRecipe}
-            onOpenRecipes={() => setActiveView('presets')}
           />
 
           {/* 3. Animation Stage Under Recipe */}
@@ -325,7 +361,7 @@ export default function App() {
             }}
           />
         </main>
-      )}
+      </div>
 
       <AddOperationModal
         open={addOpOpen}

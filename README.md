@@ -19,14 +19,14 @@ Users can provide input data, configure operations, inspect intermediate states,
 
 ## Features
 
-- **Interactive Workbench** — enter input data and configure an algorithm.
-- **Animated execution trace** — follow each transformation step by step.
-- **Playback controls** — inspect the execution sequence at your own pace.
-- **Recipe workflow** — chain operations into multi-step pipelines.
-- **Preset management** — load predefined recipes and manage pipeline configurations.
-- **Application Guide** — a dedicated guide page explaining the interface and its main workflows.
-- **Light / dark mode** — Catppuccin Latte and Mocha, remembered between visits.
-- **Extensible algorithm structure** — algorithms use shared TypeScript contracts and a registry.
+- **Interactive Workbench**: enter input data and configure algorithms.
+- **Retractable Library Sidebar**: collapsible sidebar with retractable **Operations** and **Recipes** sections.
+- **Drag-and-Drop Pipeline**: drag operations or recipes from the sidebar onto the pipeline, and drag operation cards to reorder steps.
+- **Replace / Add Recipe Mode**: toggle whether dropping or clicking a recipe replaces the current pipeline or inserts its steps at the drop target.
+- **Animated execution trace**: follow each transformation step by step with playback controls.
+- **Application Guide**: standalone guide page with a Notion-style side table of contents.
+- **Light / dark mode**: Catppuccin Latte and Mocha, remembered between visits.
+- **Extensible algorithm structure**: algorithms use shared TypeScript contracts and a registry.
 
 ## Built-in Operations
 
@@ -41,11 +41,9 @@ Users can provide input data, configure operations, inspect intermediate states,
 
 - **Frontend:** React 18, TypeScript
 - **Build tooling:** Vite
-- **Styling:** Tailwind CSS 4, Catppuccin theme (Latte light / Mocha dark), Bootstrap 5 responsive layout utilities
+- **Styling:** Tailwind CSS 4, Catppuccin theme (Latte light / Mocha dark)
 - **Animation:** Motion
 - **Icons:** Lucide React
-
-Bootstrap is used selectively for responsive layout utilities in the Guide page; it does not replace the application's existing visual design.
 
 ## Getting Started
 
@@ -89,19 +87,19 @@ npm run build
 
 ## How to Use
 
-1. Open the **Workbench** and enter the data you want to transform.
-2. Select an operation and configure its parameters.
-3. Inspect the generated trace and use playback controls to follow the transformation.
-4. Combine multiple operations into a **Recipe** to create a pipeline.
-5. Open the **Guide** from the landing page for help understanding the interface and workflow.
+1. Open the **Workbench** (`app.html`) and enter the data you want to transform.
+2. Drag an operation from the **Operations** sidebar (or click `+`) and configure its parameters.
+3. Drag operation cards inside the pipeline to reorder steps, or toggle **Replace / Add** in the **Recipes** sidebar to load or insert saved recipes.
+4. Inspect the generated trace and use playback controls to follow the transformation.
+5. Open the **Guide** (`guide.html`) from the landing page for a full walkthrough.
 
 ## Pages
 
 | Page | File | Description |
 |---|---|---|
-| Landing | `index.html` | Static presentation page (Tailwind + shared theme), links to the app and the guide |
-| Playground | `app.html` | React workbench: input, recipe pipeline, animation stage, recipes |
-| Guide | `guide.html` | Standalone user guide (React) |
+| Landing | `index.html` | Static presentation page with subtle Matrix background, Notion-style TOC, and links to Guide & Workbench |
+| Workbench | `app.html` | React workbench: retractable Library sidebar, draggable recipe pipeline, animation stage, I/O panels |
+| Guide | `guide.html` | Standalone user guide (React) with Notion-style side TOC and Workbench CTA |
 
 The CipherFlow logo in the playground and the guide returns to the landing page.
 
@@ -117,12 +115,12 @@ app.html              # Playground entry (React)
 guide.html            # Guide entry (React)
 src/
 ├── algorithms/       # Algorithm contracts, registry, and implementations
-├── components/       # Shared UI (TopBar, SiteHeader, ThemeToggle, panels...)
+├── components/       # Shared UI (TopBar, SiteHeader, WorkbenchSidebar, RecipePipeline, AnimationStage, ThemeToggle...)
 ├── pages/
 │   └── Guide/        # Guide content (GuidePage.tsx + guide.css)
 ├── index.css         # Tailwind + Catppuccin tokens
 ├── theme.ts          # Theme helper (get / set / toggle)
-├── landing.ts        # Theme switch for the static landing page
+├── landing.ts        # Theme switch, side TOC scroll-spy, and Matrix background for index.html
 ├── App.tsx           # Playground shell and navigation
 ├── GuideApp.tsx      # Guide page shell
 └── main.tsx, guide-main.tsx  # React entry points
