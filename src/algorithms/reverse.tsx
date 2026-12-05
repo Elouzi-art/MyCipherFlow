@@ -114,7 +114,7 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState>) {
 
   if (tokens.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center text-sm text-slate-500">
+      <div className="flex h-56 items-center justify-center text-sm text-ctp-subtext0">
         Type some text in the Input box to animate array reversal.
       </div>
     );
@@ -138,18 +138,18 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState>) {
               <div
                 className={`flex h-14 w-12 items-center justify-center rounded-lg border font-mono text-lg font-semibold transition-colors ${
                   isHighlighted
-                    ? 'border-sky-600 bg-sky-50 text-sky-900 shadow-sm'
+                    ? 'border-ctp-blue bg-ctp-blue/10 text-ctp-blue shadow-sm'
                     : phase === 'complete'
-                      ? 'border-emerald-600/40 bg-emerald-50/70 text-emerald-950'
-                      : 'border-slate-200 bg-white text-slate-900'
+                      ? 'border-ctp-green/40 bg-ctp-green/10 text-ctp-green'
+                      : 'border-ctp-surface0 bg-ctp-base text-ctp-text'
                 }`}
               >
                 {token.char === ' ' ? '␣' : token.char}
               </div>
-              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+              <span className="font-mono text-[11px] text-ctp-subtext0 tabular-nums">
                 [{currentIndex}]
               </span>
-              <span className="h-4 text-[11px] font-medium text-sky-700">
+              <span className="h-4 text-[11px] font-medium text-ctp-blue">
                 {isLeft ? 'Left' : isRight ? 'Right' : ''}
               </span>
             </motion.div>
@@ -157,7 +157,7 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState>) {
         })}
       </div>
 
-      <div className="flex items-center gap-6 text-xs text-slate-600">
+      <div className="flex items-center gap-6 text-xs text-ctp-subtext0">
         <span>Two-pointer swap · O(n / 2) steps</span>
         <span aria-hidden="true">·</span>
         <span>Uses motion layout prop for automatic position interpolation</span>

@@ -150,7 +150,7 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
 
   if (streamLabels.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center text-sm text-slate-500">
+      <div className="flex h-56 items-center justify-center text-sm text-ctp-subtext0">
         Enter text in the Input box to inspect bitwise XOR gates.
       </div>
     );
@@ -159,44 +159,44 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
   return (
     <div className="flex flex-col gap-6 py-4">
       {current ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="rounded-lg border border-ctp-surface0 bg-ctp-base p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ctp-subtext0">
             <span>
-              Byte #{current.index} · Input <code className="font-semibold text-slate-900">{current.inputLabel}</code> (0x{toHex2(current.inputCode)})
+              Byte #{current.index} · Input <code className="font-semibold text-ctp-text">{current.inputLabel}</code> (0x{toHex2(current.inputCode)})
             </span>
             <span>
-              Key <code className="font-semibold text-sky-700">'{current.keyChar}'</code> (0x{toHex2(current.keyCode)}) → Output <code className="font-semibold text-emerald-700">{current.outDisplay === ' ' ? '␣' : current.outDisplay}</code> (0x{toHex2(current.outCode)})
+              Key <code className="font-semibold text-ctp-blue">'{current.keyChar}'</code> (0x{toHex2(current.keyCode)}) → Output <code className="font-semibold text-ctp-green">{current.outDisplay === ' ' ? '␣' : current.outDisplay}</code> (0x{toHex2(current.outCode)})
             </span>
           </div>
 
           <div className="grid grid-cols-[88px_repeat(8,minmax(0,1fr))] items-center gap-2 font-mono text-sm">
-            <span className="text-xs font-medium text-slate-500">Input bits</span>
+            <span className="text-xs font-medium text-ctp-subtext0">Input bits</span>
             {current.bits.map((b, i) => (
               <motion.div
                 key={`in-${current.index}-${i}`}
                 initial={{opacity: 0, y: -6}}
                 animate={{opacity: 1, y: 0}}
                 transition={{delay: i * 0.03}}
-                className="flex h-10 items-center justify-center rounded border border-slate-200 bg-slate-50 font-semibold text-slate-900"
+                className="flex h-10 items-center justify-center rounded border border-ctp-surface0 bg-ctp-mantle font-semibold text-ctp-text"
               >
                 {b.inputBit}
               </motion.div>
             ))}
 
-            <span className="text-xs font-medium text-sky-700">XOR Key</span>
+            <span className="text-xs font-medium text-ctp-blue">XOR Key</span>
             {current.bits.map((b, i) => (
               <motion.div
                 key={`key-${current.index}-${i}`}
                 initial={{opacity: 0, y: -6}}
                 animate={{opacity: 1, y: 0}}
                 transition={{delay: 0.05 + i * 0.03}}
-                className="flex h-10 items-center justify-center rounded border border-sky-200 bg-sky-50 font-semibold text-sky-900"
+                className="flex h-10 items-center justify-center rounded border border-ctp-blue/30 bg-ctp-blue/10 font-semibold text-ctp-blue"
               >
                 {b.keyBit}
               </motion.div>
             ))}
 
-            <span className="text-xs font-medium text-emerald-700">Result</span>
+            <span className="text-xs font-medium text-ctp-green">Result</span>
             {current.bits.map((b, i) => {
               const differs = b.inputBit !== b.keyBit;
               return (
@@ -207,8 +207,8 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
                   transition={{delay: 0.14 + i * 0.04, type: 'spring', stiffness: 300, damping: 24}}
                   className={`flex h-10 items-center justify-center rounded border font-semibold ${
                     differs
-                      ? 'border-emerald-500/50 bg-emerald-50 text-emerald-900'
-                      : 'border-slate-200 bg-white text-slate-500'
+                      ? 'border-ctp-green/50 bg-ctp-green/10 text-ctp-green'
+                      : 'border-ctp-surface0 bg-ctp-base text-ctp-subtext0'
                   }`}
                 >
                   {b.outBit}
@@ -218,14 +218,14 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
           </div>
         </div>
       ) : (
-        <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 text-sm text-slate-600">
+        <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-ctp-surface0 bg-ctp-mantle/50 text-sm text-ctp-subtext0">
           Ready to XOR bytes ({decode ? 'Decode' : 'Encode'}) against repeating key "{key}"
         </div>
       )}
 
       {/* Byte stream strip */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-ctp-subtext0">
           {decode ? 'Decoded character stream' : 'Encoded byte stream'}
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -237,13 +237,13 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
                 key={idx}
                 className={`flex min-w-12 flex-col items-center rounded border px-2 py-1.5 font-mono text-xs ${
                   isCurrent
-                    ? 'border-sky-600 bg-sky-50 text-sky-900'
+                    ? 'border-ctp-blue bg-ctp-blue/10 text-ctp-blue'
                     : outTok
-                      ? 'border-emerald-600/30 bg-emerald-50/50 text-slate-900'
-                      : 'border-slate-200 bg-white text-slate-400'
+                      ? 'border-ctp-green/30 bg-ctp-green/10 text-ctp-text'
+                      : 'border-ctp-surface0 bg-ctp-base text-ctp-overlay2'
                 }`}
               >
-                <span className="text-[11px] text-slate-500">{label}</span>
+                <span className="text-[11px] text-ctp-subtext0">{label}</span>
                 <span className="font-semibold">{outTok === ' ' ? '␣' : (outTok ?? '--')}</span>
               </div>
             );

@@ -115,7 +115,7 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
 
   if (previewChars.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center text-sm text-slate-500">
+      <div className="flex h-56 items-center justify-center text-sm text-ctp-subtext0">
         Enter text in the Input box to animate the Caesar Cipher shift.
       </div>
     );
@@ -125,7 +125,7 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
     <div className="flex flex-col gap-6 py-4">
       {/* Input vs Output Character Tape */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="flex items-center justify-between text-xs text-ctp-subtext0">
           <span>Character stream</span>
           <span className="tabular-nums">Showing {previewChars.length} of {input.length} chars</span>
         </div>
@@ -143,14 +143,14 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
                 transition={{duration: 0.18}}
                 className={`flex w-10 flex-col items-center rounded-md border py-1.5 font-mono text-xs ${
                   isCurrent
-                    ? 'border-sky-600 bg-sky-50 text-sky-900 shadow-sm'
+                    ? 'border-ctp-blue bg-ctp-blue/10 text-ctp-blue shadow-sm'
                     : processed
-                      ? 'border-emerald-600/30 bg-emerald-50/50 text-slate-900'
-                      : 'border-slate-200 bg-white text-slate-400'
+                      ? 'border-ctp-green/30 bg-ctp-green/10 text-ctp-text'
+                      : 'border-ctp-surface0 bg-ctp-base text-ctp-overlay2'
                 }`}
               >
-                <span className="text-[11px] text-slate-500">{ch === ' ' ? '␣' : ch}</span>
-                <span className="my-0.5 text-[10px] text-slate-400">↓</span>
+                <span className="text-[11px] text-ctp-subtext0">{ch === ' ' ? '␣' : ch}</span>
+                <span className="my-0.5 text-[10px] text-ctp-overlay2">↓</span>
                 <span className="text-sm font-semibold">
                   {processed ? (processed.shifted === ' ' ? '␣' : processed.shifted) : '·'}
                 </span>
@@ -161,8 +161,8 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
       </div>
 
       {/* Sliding Alphabet Lookup Strip */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-        <div className="mb-3 flex items-center justify-between text-xs text-slate-600">
+      <div className="rounded-lg border border-ctp-surface0 bg-ctp-mantle/70 p-4">
+        <div className="mb-3 flex items-center justify-between text-xs text-ctp-subtext0">
           <span>Alphabet lookup ruler</span>
           <AnimatePresence mode="wait">
             {currentOriginal !== null && currentShifted !== null ? (
@@ -172,12 +172,12 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
                 animate={{opacity: 1, y: 0}}
                 exit={{opacity: 0, y: -4}}
                 transition={{duration: 0.16}}
-                className="font-mono font-medium text-sky-700"
+                className="font-mono font-medium text-ctp-blue"
               >
                 '{currentOriginal === ' ' ? '␣' : currentOriginal}' → '{currentShifted === ' ' ? '␣' : currentShifted}' (shift {shift >= 0 ? `+${shift}` : shift})
               </motion.span>
             ) : (
-              <span className="font-mono text-slate-500">Shift = {shift >= 0 ? `+${shift}` : shift}</span>
+              <span className="font-mono text-ctp-subtext0">Shift = {shift >= 0 ? `+${shift}` : shift}</span>
             )}
           </AnimatePresence>
         </div>
@@ -193,13 +193,13 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
                 key={letter}
                 className={`flex flex-col items-center rounded border py-1 font-mono text-[11px] transition-colors ${
                   isSource
-                    ? 'border-sky-600 bg-sky-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700'
+                    ? 'border-ctp-blue bg-ctp-blue text-ctp-base'
+                    : 'border-ctp-surface0 bg-ctp-base text-ctp-subtext1'
                 }`}
               >
                 <span className="font-semibold">{letter}</span>
-                <span className={`text-[10px] ${isSource ? 'text-sky-100' : 'text-slate-400'}`}>↓</span>
-                <span className={`font-semibold ${isTarget ? 'text-amber-200' : isSource ? 'text-white' : 'text-emerald-700'}`}>
+                <span className={`text-[10px] ${isSource ? 'text-ctp-blue' : 'text-ctp-overlay2'}`}>↓</span>
+                <span className={`font-semibold ${isTarget ? 'text-ctp-yellow' : isSource ? 'text-ctp-base' : 'text-ctp-green'}`}>
                   {shiftedLetter}
                 </span>
               </div>

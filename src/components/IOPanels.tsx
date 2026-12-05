@@ -11,11 +11,11 @@ const SAMPLE_INPUTS = ['HELLO LAB', 'Packet42', 'CipherFlow'];
 
 export function InputPanel({input, onChangeInput}: InputPanelProps) {
   return (
-    <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+    <section className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="font-display text-sm font-semibold text-slate-900">Input</h2>
-          <span className="font-mono text-xs text-slate-500 tabular-nums">
+          <h2 className="font-display text-sm font-semibold text-ctp-text">Input</h2>
+          <span className="font-mono text-xs text-ctp-subtext0 tabular-nums">
             {input.length} chars · {new TextEncoder().encode(input).length} bytes
           </span>
         </div>
@@ -26,7 +26,7 @@ export function InputPanel({input, onChangeInput}: InputPanelProps) {
               key={sample}
               type="button"
               onClick={() => onChangeInput(sample)}
-              className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap shrink-0"
+              className="rounded px-2 py-1 text-xs font-medium text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text whitespace-nowrap shrink-0"
             >
               {sample}
             </button>
@@ -40,7 +40,7 @@ export function InputPanel({input, onChangeInput}: InputPanelProps) {
         rows={2}
         placeholder="Type text to send through the animated recipe..."
         aria-label="Pipeline input text"
-        className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white focus:outline-none"
+        className="w-full resize-none rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3 font-mono text-sm text-ctp-text placeholder:text-ctp-overlay2 focus:border-ctp-blue focus:bg-ctp-base focus:outline-none"
       />
     </section>
   );
@@ -83,13 +83,13 @@ export function OutputPanel({
   }
 
   return (
-    <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+    <section className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-2.5">
-          <h2 className="font-display text-sm font-semibold text-slate-900">
+          <h2 className="font-display text-sm font-semibold text-ctp-text">
             Output {isDecryptMode ? '(Decrypted)' : ''}
           </h2>
-          <span className="font-mono text-xs text-slate-500 tabular-nums">
+          <span className="font-mono text-xs text-ctp-subtext0 tabular-nums">
             {finalOutput.length} chars
             {stageName && stageOutput !== null && stageOutput !== finalOutput
               ? ` · Active stage (${stageName}): ${stageOutput}`
@@ -98,12 +98,12 @@ export function OutputPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-md bg-slate-100 p-0.5">
+          <div className="flex items-center gap-0.5 rounded-md bg-ctp-surface0 p-0.5">
             <button
               type="button"
               onClick={() => setOutputFormat('text')}
               className={`rounded px-2 py-1 text-xs font-medium ${
-                outputFormat === 'text' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                outputFormat === 'text' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
             >
               Text
@@ -112,7 +112,7 @@ export function OutputPanel({
               type="button"
               onClick={() => setOutputFormat('hex')}
               className={`rounded px-2 py-1 text-xs font-medium ${
-                outputFormat === 'hex' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                outputFormat === 'hex' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
             >
               Hex
@@ -124,7 +124,7 @@ export function OutputPanel({
             disabled={!finalOutput}
             onClick={() => onUseAsInput(finalOutput)}
             title="Send output back to Input to test round-trip decryption"
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle disabled:opacity-40 whitespace-nowrap shrink-0"
           >
             <ArrowUpFromLine className="h-3.5 w-3.5" />
             <span>Send to Input</span>
@@ -133,9 +133,9 @@ export function OutputPanel({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle whitespace-nowrap shrink-0"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-ctp-green" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
@@ -153,7 +153,7 @@ export function OutputPanel({
             value={displayedOutput}
             rows={2}
             aria-label="Pipeline output text"
-            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-sm text-slate-900 focus:outline-none"
+            className="w-full resize-none rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3 font-mono text-sm text-ctp-text focus:outline-none"
           />
         </motion.div>
       </AnimatePresence>

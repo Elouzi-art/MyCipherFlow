@@ -235,7 +235,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-ctp-mantle text-ctp-text">
       <TopBar
         activeView={activeView}
         onSelectView={setActiveView}
