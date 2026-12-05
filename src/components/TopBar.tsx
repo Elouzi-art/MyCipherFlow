@@ -17,17 +17,22 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between gap-8 border-b border-slate-200 bg-white/95 px-6 py-3.5 backdrop-blur-sm">
-      {/* Zone 1: Brand wordmark */}
-      <button
-        type="button"
-        onClick={() => onSelectView('workbench')}
+      {/* Zone 1: Brand wordmark -> back to the landing page (index.html) */}
+      <a
+        href="./"
         className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
       >
         CipherFlow
-      </button>
+      </a>
 
       {/* Zone 2: Navigation */}
       <nav className="flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a
+          href="./"
+          className="whitespace-nowrap shrink-0 transition-colors hover:text-slate-900"
+        >
+          Home
+        </a>
         <button
           type="button"
           onClick={() => onSelectView('workbench')}
