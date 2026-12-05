@@ -24,7 +24,8 @@ Users can provide input data, configure operations, inspect intermediate states,
 - **Playback controls** — inspect the execution sequence at your own pace.
 - **Recipe workflow** — chain operations into multi-step pipelines.
 - **Preset management** — load predefined recipes and manage pipeline configurations.
-- **Application Guide** — navigate an integrated guide explaining the interface and its main workflows.
+- **Application Guide** — a dedicated guide page explaining the interface and its main workflows.
+- **Light / dark mode** — Catppuccin Latte and Mocha, remembered between visits.
 - **Extensible algorithm structure** — algorithms use shared TypeScript contracts and a registry.
 
 ## Built-in Operations
@@ -40,7 +41,7 @@ Users can provide input data, configure operations, inspect intermediate states,
 
 - **Frontend:** React 18, TypeScript
 - **Build tooling:** Vite
-- **Styling:** Tailwind CSS 4, Bootstrap 5 responsive layout utilities
+- **Styling:** Tailwind CSS 4, Catppuccin theme (Latte light / Mocha dark), Bootstrap 5 responsive layout utilities
 - **Animation:** Motion
 - **Icons:** Lucide React
 
@@ -92,18 +93,39 @@ npm run build
 2. Select an operation and configure its parameters.
 3. Inspect the generated trace and use playback controls to follow the transformation.
 4. Combine multiple operations into a **Recipe** to create a pipeline.
-5. Open the **Guide** from the application navigation for help understanding the interface and workflow.
+5. Open the **Guide** from the landing page for help understanding the interface and workflow.
+
+## Pages
+
+| Page | File | Description |
+|---|---|---|
+| Landing | `index.html` | Static presentation page (Tailwind + shared theme), links to the app and the guide |
+| Playground | `app.html` | React workbench: input, recipe pipeline, animation stage, recipes |
+| Guide | `guide.html` | Standalone user guide (React) |
+
+The CipherFlow logo in the playground and the guide returns to the landing page.
+
+## Theme (Catppuccin)
+
+Light mode uses **Catppuccin Latte**, dark mode uses **Mocha**. The palette lives in `src/index.css` as CSS variables and is exposed as Tailwind utilities (`bg-ctp-base`, `text-ctp-text`, `border-ctp-surface0`, `text-ctp-blue`...). The active theme is stored on `<html data-theme="light|dark">` and saved in `localStorage` (`cipherflow-theme`); it defaults to the OS preference. Use the `ctp-*` classes instead of raw Tailwind colors (`slate-*`, `sky-*`) so both modes keep working.
 
 ## Project Structure
 
 ```text
+index.html            # Landing page
+app.html              # Playground entry (React)
+guide.html            # Guide entry (React)
 src/
 ├── algorithms/       # Algorithm contracts, registry, and implementations
-├── components/       # Shared UI components
+├── components/       # Shared UI (TopBar, SiteHeader, ThemeToggle, panels...)
 ├── pages/
-│   └── Guide/        # Interactive application guide
-├── App.tsx           # Application shell and navigation
-└── main.tsx          # React entry point
+│   └── Guide/        # Guide content (GuidePage.tsx + guide.css)
+├── index.css         # Tailwind + Catppuccin tokens
+├── theme.ts          # Theme helper (get / set / toggle)
+├── landing.ts        # Theme switch for the static landing page
+├── App.tsx           # Playground shell and navigation
+├── GuideApp.tsx      # Guide page shell
+└── main.tsx, guide-main.tsx  # React entry points
 
 public/               # Static assets
 report/               # Progress reports and report resources
