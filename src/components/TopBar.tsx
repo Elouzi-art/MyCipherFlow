@@ -2,8 +2,8 @@ import {Pause, Play} from 'lucide-react';
 import {ThemeToggle} from './ThemeToggle';
 
 interface TopBarProps {
-  activeView: 'workbench' | 'presets' | 'guide';
-  onSelectView: (view: 'workbench' | 'presets' | 'guide') => void;
+  activeView: 'workbench' | 'presets';
+  onSelectView: (view: 'workbench' | 'presets') => void;
   isPlaying: boolean;
   canPlay: boolean;
   onTogglePlay: () => void;
@@ -28,12 +28,6 @@ export function TopBar({
 
       {/* Zone 2: Navigation */}
       <nav className="flex items-center gap-6 text-sm font-medium text-ctp-subtext0">
-        <a
-          href="./"
-          className="whitespace-nowrap shrink-0 transition-colors hover:text-ctp-text"
-        >
-          Home
-        </a>
         <button
           type="button"
           onClick={() => onSelectView('workbench')}
@@ -42,15 +36,6 @@ export function TopBar({
           }`}
         >
           Workbench
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectView('guide')}
-          className={`whitespace-nowrap shrink-0 transition-colors hover:text-ctp-text ${
-            activeView === 'guide' ? 'text-ctp-text underline decoration-ctp-blue decoration-2 underline-offset-8' : ''
-          }`}
-        >
-          Guide
         </button>
         <button
           type="button"
