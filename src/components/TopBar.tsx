@@ -1,4 +1,5 @@
 import {Pause, Play} from 'lucide-react';
+import {ThemeToggle} from './ThemeToggle';
 
 interface TopBarProps {
   activeView: 'workbench' | 'presets' | 'guide';
@@ -62,20 +63,21 @@ export function TopBar({
         </button>
       </nav>
 
-      {/* Zone 3: Primary action (Workbench only) */}
-      {activeView === 'workbench' && (
-        <div className="flex items-center shrink-0">
+      {/* Zone 3: Theme switch + primary action (Workbench only) */}
+      <div className="flex items-center gap-3 shrink-0">
+        <ThemeToggle />
+        {activeView === 'workbench' && (
           <button
             type="button"
             disabled={!canPlay}
             onClick={onTogglePlay}
-            className="inline-flex items-center gap-2 rounded-lg bg-ctp-blue px-4 py-2 text-xs font-semibold text-ctp-base transition-colors hover:bg-ctp-lavender disabled:cursor-not-allowed disabled:bg-ctp-surface1 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue"
+            className="inline-flex items-center gap-2 rounded-lg bg-ctp-blue px-4 py-2 text-xs font-semibold text-ctp-base transition-colors hover:bg-ctp-lavender disabled:cursor-not-allowed disabled:bg-ctp-surface1 disabled:text-ctp-overlay1 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue"
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             <span>{isPlaying ? 'Pause' : 'Start Recipe'}</span>
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 }
