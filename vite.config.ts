@@ -33,12 +33,14 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
-    // Multi-page build: index.html = landing page, app.html = React application
+    // Multi-page build: index.html = landing page, app.html = playground (React),
+    // guide.html = standalone user guide (React)
     build: {
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           app: path.resolve(__dirname, 'app.html'),
+          guide: path.resolve(__dirname, 'guide.html'),
         },
       },
     },
