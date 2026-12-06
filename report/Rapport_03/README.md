@@ -1,7 +1,7 @@
 # Rapport 03 — Guide de l'application
 
 **Sujet :** analyse et documentation de la page Guide de CipherFlow.
-**Équipe :** Mohamed El Bouchir, Bilal Akensouss, Mohammed Alhayane et **Salane Elouzi**.
+**Équipe :** Mohamed El Bouchir, Bilal Akensouss, Mohammed Alhayane et **Salmane Elouzi**.
 
 ## Fichiers
 
