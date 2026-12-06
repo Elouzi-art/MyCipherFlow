@@ -262,7 +262,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
 
   if (errorMessage) {
     return (
-      <div className="flex h-56 items-center justify-center text-sm font-medium text-rose-700">
+      <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">
         {errorMessage}
       </div>
     );
@@ -270,7 +270,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
 
   if (blocks.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center text-sm text-slate-500">
+      <div className="flex h-56 items-center justify-center text-sm text-ctp-subtext0">
         Enter text in the Input box to animate Base64 bit regrouping.
       </div>
     );
@@ -283,7 +283,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
 
   return (
     <div className="flex flex-col gap-5 py-4">
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between text-xs text-ctp-subtext0">
         <span>
           Active chunk {Math.max(0, activeBlockIndex) + 1} of {blocks.length}
         </span>
@@ -299,15 +299,15 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
             {block.groups6.map((group, idx) => (
               <div
                 key={`dec-g-${activeBlockIndex}-${idx}`}
-                className="flex flex-col items-center rounded-lg border border-slate-200 bg-white p-3"
+                className="flex flex-col items-center rounded-lg border border-ctp-surface0 bg-ctp-base p-3"
               >
-                <span className="font-mono text-base font-bold text-sky-800">{group.b64Char}</span>
-                <span className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums">
+                <span className="font-mono text-base font-bold text-ctp-blue">{group.b64Char}</span>
+                <span className="mt-1 font-mono text-[11px] text-ctp-subtext0 tabular-nums">
                   {group.index !== null ? `Idx ${group.index}` : 'Padding'}
                 </span>
                 <motion.span
                   animate={{opacity: showRegroup ? 1 : 0.3}}
-                  className="mt-2 rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-800"
+                  className="mt-2 rounded bg-ctp-surface0 px-2 py-0.5 font-mono text-xs text-ctp-text"
                 >
                   {group.bits}
                 </motion.span>
@@ -324,18 +324,18 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
                   key={`dec-b-${activeBlockIndex}-${slotIdx}`}
                   animate={{opacity: showLookup ? 1 : 0.35, y: showLookup ? 0 : 4}}
                   className={`rounded-lg border p-3 ${
-                    ch ? 'border-emerald-600/30 bg-emerald-50/50' : 'border-dashed border-slate-200 bg-slate-50'
+                    ch ? 'border-ctp-green/30 bg-ctp-green/10' : 'border-dashed border-ctp-surface0 bg-ctp-mantle'
                   }`}
                 >
                   <div className="flex items-baseline justify-between">
-                    <span className="font-mono text-base font-semibold text-slate-900">
+                    <span className="font-mono text-base font-semibold text-ctp-text">
                       {ch ? (ch === ' ' ? '␣' : `'${ch}'`) : 'Empty'}
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-[11px] text-ctp-subtext0">
                       {ch ? `ASCII ${ch.charCodeAt(0)}` : 'Pad'}
                     </span>
                   </div>
-                  <div className="mt-2 rounded bg-white px-2 py-1 text-center font-mono text-xs text-slate-800">
+                  <div className="mt-2 rounded bg-ctp-base px-2 py-1 text-center font-mono text-xs text-ctp-text">
                     {bits ?? '--------'}
                   </div>
                 </motion.div>
@@ -354,21 +354,21 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
                 <div
                   key={slotIdx}
                   className={`rounded-lg border p-3 ${
-                    ch ? 'border-slate-200 bg-white' : 'border-dashed border-slate-200 bg-slate-50/50'
+                    ch ? 'border-ctp-surface0 bg-ctp-base' : 'border-dashed border-ctp-surface0 bg-ctp-mantle/50'
                   }`}
                 >
                   <div className="flex items-baseline justify-between">
-                    <span className="font-mono text-base font-semibold text-slate-900">
+                    <span className="font-mono text-base font-semibold text-ctp-text">
                       {ch ? (ch === ' ' ? '␣' : `'${ch}'`) : 'Empty'}
                     </span>
-                    <span className="font-mono text-[11px] text-slate-400">
+                    <span className="font-mono text-[11px] text-ctp-overlay2">
                       {ch ? `ASCII ${ch.charCodeAt(0)}` : 'Pad'}
                     </span>
                   </div>
                   <motion.div
                     animate={{opacity: showBytes ? 1 : 0.25}}
                     transition={{duration: 0.2}}
-                    className="mt-2 rounded bg-slate-100 px-2 py-1 text-center font-mono text-xs tracking-wider text-slate-800"
+                    className="mt-2 rounded bg-ctp-surface0 px-2 py-1 text-center font-mono text-xs tracking-wider text-ctp-text"
                   >
                     {bits ?? '00000000'}
                   </motion.div>
@@ -389,17 +389,17 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
                 transition={{duration: 0.22, delay: idx * 0.05}}
                 className={`flex flex-col items-center rounded-lg border p-3 ${
                   showLookup
-                    ? 'border-sky-600/40 bg-sky-50/60'
-                    : 'border-slate-200 bg-white'
+                    ? 'border-ctp-blue/40 bg-ctp-blue/10'
+                    : 'border-ctp-surface0 bg-ctp-base'
                 }`}
               >
-                <span className="font-mono text-xs font-medium text-slate-700">{group.bits}</span>
-                <span className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums">
+                <span className="font-mono text-xs font-medium text-ctp-subtext1">{group.bits}</span>
+                <span className="mt-1 font-mono text-[11px] text-ctp-subtext0 tabular-nums">
                   {group.index !== null ? `Idx ${group.index}` : 'Padding'}
                 </span>
                 <motion.div
                   animate={{scale: showLookup ? 1 : 0.9, opacity: showLookup ? 1 : 0.3}}
-                  className="mt-2 flex h-9 w-9 items-center justify-center rounded-md border border-sky-600/30 bg-white font-mono text-base font-bold text-sky-800"
+                  className="mt-2 flex h-9 w-9 items-center justify-center rounded-md border border-ctp-blue/30 bg-ctp-base font-mono text-base font-bold text-ctp-blue"
                 >
                   {showLookup ? group.b64Char : '?'}
                 </motion.div>

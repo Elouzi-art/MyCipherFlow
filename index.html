@@ -2,19 +2,197 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the saved theme (or the OS preference) before first paint to avoid a flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('cipherflow-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) { document.documentElement.dataset.theme = 'light'; }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CipherFlow — Animated Algorithm Pipeline Workbench</title>
-    <meta name="description" content="An animated, extensible cryptography and data-encoding pipeline workbench that visualizes every algorithmic step in real time." />
-    <meta property="og:title" content="CipherFlow — Animated Algorithm Pipeline Workbench" />
-    <meta property="og:description" content="An animated, extensible cryptography and data-encoding pipeline workbench that visualizes every algorithmic step in real time." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="An educational workbench that visualizes every step of data transformations and introductory cryptographic operations." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="relative min-h-screen bg-ctp-mantle text-ctp-text antialiased">
+    <!-- Subtle Matrix background canvas -->
+    <canvas id="matrix-bg" aria-hidden="true" class="pointer-events-none fixed inset-0 z-0"></canvas>
+
+    <!-- Minimal Header: App Name + Theme Toggle only -->
+    <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-ctp-surface0 bg-ctp-base/95 px-6 backdrop-blur-md">
+      <a
+        href="./"
+        class="font-display text-lg font-bold tracking-tight text-ctp-text whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue"
+      >
+        CipherFlow
+      </a>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Switch theme"
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ctp-surface0 text-ctp-subtext0 transition-colors hover:bg-ctp-surface0/60 hover:text-ctp-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue"
+      >
+        <svg class="block h-4 w-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="hidden h-4 w-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>
+      </button>
+    </header>
+
+    <!-- Subtle Notion-style side Table of Contents (centered vertically on the left, no card) -->
+    <nav
+      aria-label="Table of contents"
+      class="fixed left-6 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2.5 xl:flex"
+    >
+      <a href="#overview" data-toc-link="overview" class="toc-link group flex items-center gap-2.5 text-xs font-medium text-ctp-blue transition-colors">
+        <span class="toc-bar h-0.5 w-5 rounded-full bg-ctp-blue transition-all"></span>
+        <span>Overview</span>
+      </a>
+      <a href="#how" data-toc-link="how" class="toc-link group flex items-center gap-2.5 text-xs font-medium text-ctp-overlay1 transition-colors hover:text-ctp-text">
+        <span class="toc-bar h-0.5 w-3 rounded-full bg-ctp-surface2 transition-all group-hover:w-4 group-hover:bg-ctp-subtext0"></span>
+        <span>How it works</span>
+      </a>
+      <a href="#operations" data-toc-link="operations" class="toc-link group flex items-center gap-2.5 text-xs font-medium text-ctp-overlay1 transition-colors hover:text-ctp-text">
+        <span class="toc-bar h-0.5 w-3 rounded-full bg-ctp-surface2 transition-all group-hover:w-4 group-hover:bg-ctp-subtext0"></span>
+        <span>Operations</span>
+      </a>
+    </nav>
+
+    <main class="relative z-10 mx-auto w-full max-w-5xl px-6">
+      <!-- HERO -->
+      <section id="overview" class="scroll-mt-24 grid items-center gap-12 py-16 md:grid-cols-12 md:py-24">
+        <div class="md:col-span-7">
+          <span class="inline-flex items-center gap-2 rounded-full border border-ctp-blue/25 bg-ctp-blue/10 px-3 py-1 font-mono text-[11px] font-semibold tracking-wide text-ctp-blue">
+            Animated Algorithm Workbench
+          </span>
+          <h1 class="font-display mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-ctp-text sm:text-5xl">
+            Make every transformation visible.
+          </h1>
+          <p class="mt-5 max-w-lg text-base leading-relaxed text-ctp-subtext0">
+            CipherFlow is an educational workbench for chaining text transformations and
+            introductory cryptographic operations. Instead of hiding the process behind an
+            instant result, it animates what each step does to your data.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="guide.html"
+              class="inline-flex items-center gap-2.5 rounded-lg bg-ctp-blue px-6 py-3 text-sm font-semibold text-ctp-base shadow-sm transition-all hover:bg-ctp-lavender focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue"
+            >
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Get started with the Guide</span>
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a
+              href="app.html"
+              class="inline-flex items-center gap-2 rounded-lg border border-ctp-surface0 bg-ctp-base/90 px-5 py-3 text-sm font-semibold text-ctp-text transition-colors hover:border-ctp-blue hover:bg-ctp-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ctp-blue"
+            >
+              <span>Open Workbench</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Example pipeline -->
+        <div class="md:col-span-5">
+          <div class="rounded-2xl border border-ctp-surface0 bg-ctp-base/95 p-5 shadow-sm backdrop-blur-sm" aria-label="Example transformation pipeline">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-overlay2">Example pipeline</span>
+              <span class="font-mono text-[10px] text-ctp-blue">2 steps</span>
+            </div>
+            <div class="mt-4 flex items-center gap-3 rounded-xl border border-ctp-blue/25 bg-ctp-mantle px-4 py-3">
+              <span class="font-mono text-xs font-semibold text-ctp-blue">01</span>
+              <div>
+                <strong class="block text-sm text-ctp-text">Caesar Cipher</strong>
+                <small class="text-xs text-ctp-subtext0">Shift +3</small>
+              </div>
+            </div>
+            <div class="ml-6 h-4 w-px bg-ctp-blue/35"></div>
+            <div class="flex items-center gap-3 rounded-xl border border-ctp-blue/25 bg-ctp-mantle px-4 py-3">
+              <span class="font-mono text-xs font-semibold text-ctp-blue">02</span>
+              <div>
+                <strong class="block text-sm text-ctp-text">Base64</strong>
+                <small class="text-xs text-ctp-subtext0">Encode</small>
+              </div>
+            </div>
+            <div class="mt-4 rounded-xl bg-ctp-crust px-4 py-3">
+              <span class="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-overlay2">Input → Output</span>
+              <code class="mt-1 block break-all font-mono text-sm text-ctp-sapphire">HELLO LAB → S0hPT1IgT0RF</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how" class="scroll-mt-24 py-12">
+        <div class="mb-6">
+          <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-blue">Workflow</span>
+          <h2 class="font-display mt-1 text-2xl font-bold tracking-tight">How it works</h2>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm">
+            <span class="rounded-md bg-ctp-blue/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-blue">01</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">Input &amp; configure</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Type your data, pick an operation and adjust its parameters.</p>
+          </div>
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm">
+            <span class="rounded-md bg-ctp-blue/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-blue">02</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">Inspect the trace</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Play the animation frame by frame and read what each step does.</p>
+          </div>
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm">
+            <span class="rounded-md bg-ctp-blue/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-blue">03</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">Build a recipe</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Chain operations into a pipeline, save it and reload it later.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPERATIONS -->
+      <section id="operations" class="scroll-mt-24 py-12">
+        <div class="mb-6">
+          <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ctp-blue">Modules</span>
+          <h2 class="font-display mt-1 text-2xl font-bold tracking-tight">Built-in operations</h2>
+          <p class="mt-1 text-sm text-ctp-subtext0">Four operations to start with, and the structure is built to add more.</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm transition-colors hover:border-ctp-blue">
+            <span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Cipher</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">Caesar Cipher</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Shifts each letter by a fixed offset around the alphabet.</p>
+          </a>
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm transition-colors hover:border-ctp-blue">
+            <span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Encoding</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">Base64</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Converts between 8-bit bytes and 6-bit Base64 symbols.</p>
+          </a>
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm transition-colors hover:border-ctp-blue">
+            <span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Bitwise</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">XOR Cipher</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Applies bitwise XOR between each byte and a repeating key.</p>
+          </a>
+          <a href="app.html" class="rounded-xl border border-ctp-surface0 bg-ctp-base/95 p-5 backdrop-blur-sm transition-colors hover:border-ctp-blue">
+            <span class="rounded-md border border-ctp-surface0 bg-ctp-mantle px-2 py-0.5 font-mono text-[10px] text-ctp-subtext0">Text</span>
+            <h3 class="font-display mt-3.5 text-base font-semibold">Reverse Text</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ctp-subtext0">Reverses character order using two pointers moving inward.</p>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="relative z-10 border-t border-ctp-surface0 bg-ctp-mantle/80 px-6 py-6 text-xs text-ctp-overlay2 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span>CipherFlow is an educational project. Its operations demonstrate transformation workflows and must not be used as a production cryptographic security toolkit.</span>
+        <a href="https://github.com/mohamed-el-bouchir/cipherflow" class="shrink-0 font-medium text-ctp-subtext0 transition-colors hover:text-ctp-text">GitHub</a>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/landing.ts"></script>
   </body>
 </html>
