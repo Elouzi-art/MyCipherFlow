@@ -16,103 +16,104 @@
 \lstdefinestyle{terminal}{basicstyle=\ttfamily\small,backgroundcolor=\color{CodeGray},frame=single,breaklines=true}
 \newcommand{\screenslot}[2]{\begin{figure}[H]\centering
 \IfFileExists{images/#1}{\includegraphics[width=.92\textwidth,height=.62\textheight,keepaspectratio]{images/#1}}{
-\fbox{\begin{minipage}[c][4.5cm][c]{.86\textwidth}\centering
-\Large\textbf{Capture à insérer}\\[.7em]\normalsize Fichier attendu : \texttt{\detokenize{#1}}\\[.5em]
-\small Emplacement réservé à une capture réelle de l'application.
-\end{minipage}}}
-\caption{#2}\end{figure}}
-\begin{document}
-\begin{titlepage}\centering\vspace*{.6cm}
-\IfFileExists{../assets/branding/LOGO_FSTM.png}{\includegraphics[height=1.8cm]{../assets/branding/LOGO_FSTM.png}}{}\hfill
-\IfFileExists{../assets/branding/LOGO_UCA.png}{\includegraphics[height=1.8cm]{../assets/branding/LOGO_UCA.png}}{}
-\vspace{.7cm}{\Large Université Cadi Ayyad\par}
-{\large Faculté des Sciences et Techniques de Marrakech\par}
-{\large Département d'Informatique\par}
-\vspace{1.8cm}{\color{FSTBlue}\rule{\textwidth}{1.2pt}\par}
-\vspace{.5cm}{\Huge\bfseries CipherFlow\par}\vspace{.35cm}
-{\LARGE Rapport 03\par}\vspace{.3cm}
-{\Large Analyse et réalisation du guide de l'application\par}
-\vspace{.5cm}{\color{FSTBlue}\rule{\textwidth}{1.2pt}\par}
-\vspace{1.2cm}\begin{minipage}{.82\textwidth}\large
-\textbf{Équipe du projet}\\[.5em]
-Mohamed El Bouchir\\Bilal Akensouss\\Mohammed Alhayane\\Salmane Elouzi
-\end{minipage}
-\vfill{\large Module : Développement Frontend\par}
-\vspace{.3cm}{\large Année universitaire 2026--2027\par}
-\vspace{.3cm}{\large \today\par}\end{titlepage}
-\pagenumbering{roman}
-\chapter*{Résumé}\addcontentsline{toc}{chapter}{Résumé}
-Ce troisième rapport porte sur le guide intégré de CipherFlow. Il analyse le besoin de documentation accessible depuis l'application, la structure de la page Guide, ses mécanismes de navigation, l'organisation du contenu et son adaptation aux différentes tailles d'écran. L'étude repose sur le code du dépôt, principalement \texttt{src/pages/Guide/GuidePage.tsx} et \texttt{src/pages/Guide/guide.css}.
-Les captures d'écran présentées dans ce rapport proviennent de la version de l'application exécutée localement. Elles illustrent les principales vues du Guide, son accès depuis la page d'accueil et ses fonctions pédagogiques.
-\textbf{Mots-clés :} React, TypeScript, Bootstrap 5, responsive design, documentation intégrée, UX.
-\tableofcontents\listoffigures\clearpage\pagenumbering{arabic}
-
-\chapter{Contexte et objectifs}
-\section{Présentation de CipherFlow}
-CipherFlow est une application web pédagogique inspirée de CyberChef. Elle permet d'enchaîner des transformations de données et d'observer les étapes intermédiaires d'exécution. Le projet utilise React, TypeScript et Vite. L'interface comprend le Workbench, la gestion des recettes (Recipes) et une page de documentation intégrée (Guide).
-\section{Problématique et objectifs}
-La présence de plusieurs opérations, paramètres et contrôles d'animation peut compliquer la prise en main. Une documentation externe oblige l'utilisateur à quitter son contexte de travail. Le Guide regroupe donc les explications essentielles dans l'application. Ses objectifs sont de présenter le flux de travail, expliquer la composition d'un pipeline, documenter les algorithmes, expliquer les animations et décrire la sauvegarde et le chargement des recettes.
-
-\chapter{Intégration du Guide}
-\section{Emplacement et accès}
-La page est implémentée dans \texttt{src/pages/Guide/}. Le composant principal \texttt{GuidePage.tsx} est accompagné de \texttt{guide.css}. Depuis la page d'accueil, l'utilisateur peut ouvrir directement le Guide à l'aide du bouton dédié. Cette entrée réduit la distance entre la découverte de l'application et l'apprentissage de son utilisation.
-\screenslot{figure2.1.png}{Page d'accueil de CipherFlow et accès direct au Guide.}
-\screenslot{3.1.png}{Vue générale du Guide après son ouverture.}
-\section{Organisation React}
-Le composant utilise deux états React : \texttt{activeSection}, qui mémorise le chapitre sélectionné, et \texttt{expandedFaq}, qui mémorise la question actuellement développée. Deux composants locaux structurent le contenu : \texttt{GuideCard}, pour les blocs explicatifs, et \texttt{Step}, pour les procédures numérotées. Cette réutilisation limite la répétition du balisage et facilite la maintenance.
-\section{Navigation}
-La navigation latérale repose sur une liste de sections typée (\texttt{SectionId}). Au clic, \texttt{navigateTo} met à jour l'état actif puis déclenche un défilement fluide vers l'élément cible avec \texttt{scrollIntoView}. Le menu possède un libellé accessible via \texttt{aria-label}; les questions de la FAQ utilisent \texttt{aria-expanded}.
-\screenslot{menu_lateral.png}{Navigation du Guide : accès aux six rubriques depuis le menu horizontal.}
-
-\chapter{Contenu pédagogique}
-Le Guide comprend six chapitres. Les intitulés et explications visibles dans l'interface sont rédigés en anglais.
-\section{Introduction}
-La page d'accueil du Guide présente la finalité de CipherFlow, illustre un pipeline simplifié et propose un accès direct aux premières étapes d'apprentissage.
-
-\section{Getting started}
-Le parcours de première utilisation comporte quatre étapes : saisir une donnée dans Input, ajouter une opération, configurer ses paramètres, puis examiner le résultat dans la scène d'animation et le panneau Output.
-\screenslot{3.2.png}{Parcours de première utilisation : saisie, ajout et configuration d'une opération.}
-\section{Building a pipeline}
-Cette partie présente l'ajout d'opérations, leur réorganisation, leur activation ou désactivation et l'inversion de l'ordre. Le Guide rappelle que l'ordre des opérations peut modifier le résultat final.
-\screenslot{3.3.png}{Commandes de composition et de réorganisation du pipeline.}
-\section{Available algorithms}
-Le Guide décrit les quatre opérations intégrées : \textbf{Caesar Cipher} (décalage alphabétique), \textbf{Base64} (encodage et décodage), \textbf{XOR Cipher} (opération XOR bit à bit avec une clé) et \textbf{Reverse Text} (inversion de l'ordre des caractères avec option de changement de casse).
-\screenslot{3.4.png}{Présentation des algorithmes intégrés à CipherFlow.}
-\section{Understanding animations}
-Cette section explique comment sélectionner une étape, parcourir les frames, régler la vitesse de lecture et comparer les données intermédiaires. L'objectif est de rendre visibles les transformations successives.
-\screenslot{3.5.png}{Étapes d'exécution et contrôles de navigation dans les animations.}
-\section{Managing recipes et FAQ}
-Le dernier chapitre décrit la préparation d'un pipeline, son enregistrement sous forme de recette, l'accès à la vue Recipes et le rechargement d'une configuration. Une FAQ répond aux questions sur le traitement local des données, l'ordre des opérations et le déchiffrement.
-\screenslot{3.6.png}{Procédure de sauvegarde, de remplacement et de réutilisation des recettes.}
-
-\chapter{Mise en page responsive}
-\section{Bootstrap 5}
-Le composant importe \texttt{bootstrap/dist/css/bootstrap-grid.min.css}. Bootstrap est utilisé de manière ciblée pour la grille responsive : \texttt{row}, \texttt{g-4}, \texttt{col-12}, \texttt{col-lg-3} et \texttt{col-lg-9}. Il apporte une structure adaptative sans remplacer le style propre à CipherFlow.
-\section{CSS dédié et adaptation mobile}
-Le fichier \texttt{guide.css} définit les styles de l'en-tête, de la navigation, des cartes, des étapes, de la liste des algorithmes, de la FAQ et du pied de page. À partir de 767 pixels, la zone de bienvenue passe sur une colonne, le menu latéral devient une grille à deux colonnes, les cartes sont resserrées et certains éléments secondaires sont masqués.
-
-
-\chapter{Validation et perspectives}
-\section{Éléments vérifiables}
-L'analyse statique du dépôt confirme la présence du composant React et de sa feuille CSS, des six entrées de navigation, du défilement fluide, des blocs réutilisables, de la FAQ interactive, des classes de grille Bootstrap et des règles responsive.
-\section{Vérifications à effectuer}
-Les commandes suivantes doivent être exécutées sur l'environnement du projet. Elles ne sont pas déclarées comme réussies dans ce rapport tant qu'elles n'ont pas été lancées et observées :
-\begin{lstlisting}[style=terminal]
-npm install
-npm run lint
-npm run build
-npm run dev
-\end{lstlisting}
-Une vérification manuelle doit couvrir la navigation, l'ouverture des questions de la FAQ, les six chapitres et l'affichage sur mobile.
-\section{Limites et améliorations}
-L'état actif du menu est actuellement modifié lors d'un clic. Une évolution possible serait de synchroniser cet état avec la section visible pendant le défilement, par exemple avec \texttt{IntersectionObserver}. La numérotation du menu et les repères internes pourraient aussi être harmonisés. Des exemples concrets et des captures annotées enrichiraient le contenu.
-\chapter{Conclusion}
-Le Guide constitue une documentation intégrée à CipherFlow. Ses six chapitres accompagnent l'utilisateur de la découverte de l'interface à la réutilisation des recettes. Le composant React, la navigation par ancres, la FAQ interactive et la grille Bootstrap ciblée rapprochent l'aide du contexte d'utilisation. Les captures intégrées documentent le point d'entrée du Guide, sa navigation et les principales étapes d'apprentissage.
-\chapter*{Références}\addcontentsline{toc}{chapter}{Références}
-\begin{enumerate}[leftmargin=1.2cm]
-\item Dépôt CipherFlow : \url{https://github.com/Elouzi-art/MyCipherFlow}
-\item Documentation React : \url{https://react.dev/}
-\item Documentation Bootstrap 5 : \url{https://getbootstrap.com/docs/5.3/}
-\item Documentation TypeScript : \url{https://www.typescriptlang.org/docs/}
-\end{enumerate}
-\end{document}
+	\fbox{\begin{minipage}[c][4.5cm][c]{.86\textwidth}\centering
+	\Large\textbf{Capture à insérer}\\[.7em]\normalsize Fichier attendu : \texttt{\detokenize{#1}}\\[.5em]
+	\small Emplacement réservé à une capture réelle de l'application.
+	\end{minipage}}}
+	\caption{#2}\end{figure}}
+	\begin{document}
+	\begin{titlepage}\centering\vspace*{.6cm}
+	\IfFileExists{../assets/branding/LOGO_FSTM.png}{\includegraphics[height=1.8cm]{../assets/branding/LOGO_FSTM.png}}{}\hfill
+	\IfFileExists{../assets/branding/LOGO_UCA.png}{\includegraphics[height=1.8cm]{../assets/branding/LOGO_UCA.png}}{}
+	\vspace{.7cm}{\Large Université Cadi Ayyad\par}
+	{\large Faculté des Sciences et Techniques de Marrakech\par}
+	{\large Département d'Informatique\par}
+	\vspace{1.8cm}{\color{FSTBlue}\rule{\textwidth}{1.2pt}\par}
+	\vspace{.5cm}{\Huge\bfseries CipherFlow\par}\vspace{.35cm}
+	{\LARGE Rapport 03\par}\vspace{.3cm}
+	{\Large Analyse et réalisation du guide de l'application\par}
+	\vspace{.5cm}{\color{FSTBlue}\rule{\textwidth}{1.2pt}\par}
+	\vspace{1.2cm}\begin{minipage}{.82\textwidth}\large
+	\textbf{Équipe du projet}\\[.5em]
+	Mohamed El Bouchir\\Bilal Akensouss\\Mohammed Alhayane\\Salmane Elouzi
+	\end{minipage}
+	\vfill{\large Module : Développement Frontend\par}
+	\vspace{.3cm}{\large Année universitaire 2026--2027\par}
+	\vspace{.3cm}{\large \today\par}\end{titlepage}
+	\pagenumbering{roman}
+	\chapter*{Résumé}\addcontentsline{toc}{chapter}{Résumé}
+	Ce troisième rapport porte sur le guide intégré de CipherFlow. Il analyse le besoin de documentation accessible depuis l'application, la structure de la page Guide, ses mécanismes de navigation, l'organisation du contenu et son adaptation aux différentes tailles d'écran. L'étude repose sur le code du dépôt, principalement \texttt{src/pages/Guide/GuidePage.tsx} et \texttt{src/pages/Guide/guide.css}.
+	Les captures d'écran présentées dans ce rapport proviennent de la version de l'application exécutée localement. Elles illustrent les principales vues du Guide, son accès depuis la page d'accueil et ses fonctions pédagogiques.
+	\textbf{Mots-clés :} React, TypeScript, Bootstrap 5, responsive design, documentation intégrée, UX.
+	\tableofcontents\listoffigures\clearpage\pagenumbering{arabic}
+	
+	\chapter{Contexte et objectifs}
+	\section{Présentation de CipherFlow}
+	CipherFlow est une application web pédagogique inspirée de CyberChef. Elle permet d'enchaîner des transformations de données et d'observer les étapes intermédiaires d'exécution. Le projet utilise React, TypeScript et Vite. L'interface comprend le Workbench, la gestion des recettes (Recipes) et une page de documentation intégrée (Guide).
+	\section{Problématique et objectifs}
+	La présence de plusieurs opérations, paramètres et contrôles d'animation peut compliquer la prise en main. Une documentation externe oblige l'utilisateur à quitter son contexte de travail. Le Guide regroupe donc les explications essentielles dans l'application. Ses objectifs sont de présenter le flux de travail, expliquer la composition d'un pipeline, documenter les algorithmes, expliquer les animations et décrire la sauvegarde et le chargement des recettes.
+	
+	\chapter{Intégration du Guide}
+	\section{Emplacement et accès}
+	La page est implémentée dans \texttt{src/pages/Guide/}. Le composant principal \texttt{GuidePage.tsx} est accompagné de \texttt{guide.css}. Depuis la page d'accueil, l'utilisateur peut ouvrir directement le Guide à l'aide du bouton dédié. Cette entrée réduit la distance entre la découverte de l'application et l'apprentissage de son utilisation.
+	\screenslot{figure2.1.png}{Page d'accueil de CipherFlow et accès direct au Guide.}
+	\screenslot{3.1.png}{Vue générale du Guide après son ouverture.}
+	\section{Organisation React}
+	Le composant utilise deux états React : \texttt{activeSection}, qui mémorise le chapitre sélectionné, et \texttt{expandedFaq}, qui mémorise la question actuellement développée. Deux composants locaux structurent le contenu : \texttt{GuideCard}, pour les blocs explicatifs, et \texttt{Step}, pour les procédures numérotées. Cette réutilisation limite la répétition du balisage et facilite la maintenance.
+	\section{Navigation}
+	La navigation latérale repose sur une liste de sections typée (\texttt{SectionId}). Au clic, \texttt{navigateTo} met à jour l'état actif puis déclenche un défilement fluide vers l'élément cible avec \texttt{scrollIntoView}. Le menu possède un libellé accessible via \texttt{aria-label}; les questions de la FAQ utilisent \texttt{aria-expanded}.
+	\screenslot{menu_lateral.png}{Navigation du Guide : accès aux six rubriques depuis le menu horizontal.}
+	
+	\chapter{Contenu pédagogique}
+	Le Guide comprend six chapitres. Les intitulés et explications visibles dans l'interface sont rédigés en anglais.
+	\section{Introduction}
+	La page d'accueil du Guide présente la finalité de CipherFlow, illustre un pipeline simplifié et propose un accès direct aux premières étapes d'apprentissage.
+	
+	\section{Getting started}
+	Le parcours de première utilisation comporte quatre étapes : saisir une donnée dans Input, ajouter une opération, configurer ses paramètres, puis examiner le résultat dans la scène d'animation et le panneau Output.
+	\screenslot{3.2.png}{Parcours de première utilisation : saisie, ajout et configuration d'une opération.}
+	\section{Building a pipeline}
+	Cette partie présente l'ajout d'opérations, leur réorganisation, leur activation ou désactivation et l'inversion de l'ordre. Le Guide rappelle que l'ordre des opérations peut modifier le résultat final.
+	\screenslot{3.3.png}{Commandes de composition et de réorganisation du pipeline.}
+	\section{Available algorithms}
+	Le Guide décrit les quatre opérations intégrées : \textbf{Caesar Cipher} (décalage alphabétique), \textbf{Base64} (encodage et décodage), \textbf{XOR Cipher} (opération XOR bit à bit avec une clé) et \textbf{Reverse Text} (inversion de l'ordre des caractères avec option de changement de casse).
+	\screenslot{3.4.png}{Présentation des algorithmes intégrés à CipherFlow.}
+	\section{Understanding animations}
+	Cette section explique comment sélectionner une étape, parcourir les frames, régler la vitesse de lecture et comparer les données intermédiaires. L'objectif est de rendre visibles les transformations successives.
+	\screenslot{3.5.png}{Étapes d'exécution et contrôles de navigation dans les animations.}
+	\section{Managing recipes et FAQ}
+	Le dernier chapitre décrit la préparation d'un pipeline, son enregistrement sous forme de recette, l'accès à la vue Recipes et le rechargement d'une configuration. Une FAQ répond aux questions sur le traitement local des données, l'ordre des opérations et le déchiffrement.
+	\screenslot{3.6.png}{Procédure de sauvegarde, de remplacement et de réutilisation des recettes.}
+	
+	\chapter{Mise en page responsive}
+	\section{Bootstrap 5}
+	Le composant importe \texttt{bootstrap/dist/css/bootstrap-grid.min.css}. Bootstrap est utilisé de manière ciblée pour la grille responsive : \texttt{row}, \texttt{g-4}, \texttt{col-12}, \texttt{col-lg-3} et \texttt{col-lg-9}. Il apporte une structure adaptative sans remplacer le style propre à CipherFlow.
+	\section{CSS dédié et adaptation mobile}
+	Le fichier \texttt{guide.css} définit les styles de l'en-tête, de la navigation, des cartes, des étapes, de la liste des algorithmes, de la FAQ et du pied de page. À partir de 767 pixels, la zone de bienvenue passe sur une colonne, le menu latéral devient une grille à deux colonnes, les cartes sont resserrées et certains éléments secondaires sont masqués.
+	
+	
+	\chapter{Validation et perspectives}
+	\section{Éléments vérifiables}
+	L'analyse statique du dépôt confirme la présence du composant React et de sa feuille CSS, des six entrées de navigation, du défilement fluide, des blocs réutilisables, de la FAQ interactive, des classes de grille Bootstrap et des règles responsive.
+	\section{Vérifications à effectuer}
+	Les commandes suivantes doivent être exécutées sur l'environnement du projet. Elles ne sont pas déclarées comme réussies dans ce rapport tant qu'elles n'ont pas été lancées et observées :
+	\begin{lstlisting}[style=terminal]
+	npm install
+	npm run lint
+	npm run build
+	npm run dev
+	\end{lstlisting}
+	Une vérification manuelle doit couvrir la navigation, l'ouverture des questions de la FAQ, les six chapitres et l'affichage sur mobile.
+	\section{Limites et améliorations}
+	L'état actif du menu est actuellement modifié lors d'un clic. Une évolution possible serait de synchroniser cet état avec la section visible pendant le défilement, par exemple avec \texttt{IntersectionObserver}. La numérotation du menu et les repères internes pourraient aussi être harmonisés. Des exemples concrets et des captures annotées enrichiraient le contenu.
+	\chapter{Conclusion}
+	Le Guide constitue une documentation intégrée à CipherFlow. Ses six chapitres accompagnent l'utilisateur de la découverte de l'interface à la réutilisation des recettes. Le composant React, la navigation par ancres, la FAQ interactive et la grille Bootstrap ciblée rapprochent l'aide du contexte d'utilisation. Les captures intégrées documentent le point d'entrée du Guide, sa navigation et les principales étapes d'apprentissage.
+	\chapter*{Références}\addcontentsline{toc}{chapter}{Références}
+	\begin{enumerate}[leftmargin=1.2cm]
+	\item Dépôt CipherFlow : \url{https://github.com/mohamed-el-bouchir/cipherflow}
+	\item Documentation React : \url{https://react.dev/}
+	\item Documentation Bootstrap 5 : \url{https://getbootstrap.com/docs/5.3/}
+	\item Documentation TypeScript : \url{https://www.typescriptlang.org/docs/}
+	\end{enumerate}
+	\end{document}
+	
