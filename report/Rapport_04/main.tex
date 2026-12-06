@@ -1,0 +1,200 @@
+% CipherFlow -- Rapport 04 : Refonte UI/UX, theme Catppuccin et barre laterale glisser-deposer
+% Compiler depuis ce dossier avec : pdflatex main.tex (deux passes).
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{geometry}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\usepackage{graphicx,float,caption,tabularx,array,xcolor,hyperref,enumitem,listings,fancyhdr}
+\definecolor{FSTBlue}{RGB}{0,83,145}
+\definecolor{CodeGray}{RGB}{245,247,250}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=FSTBlue,
+  urlcolor=FSTBlue,
+  pdftitle={CipherFlow - Rapport 04 : Evolution de l'interface et ergonomie du Workbench},
+  pdfauthor={Mohamed El Bouchir, Bilal Akensouss, Mohammed Alhayane, Salmane Elouzi}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{CipherFlow -- Rapport 04}
+\fancyhead[R]{Refonte UI/UX et Workbench}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\lstdefinestyle{terminal}{basicstyle=\ttfamily\small,backgroundcolor=\color{CodeGray},frame=single,breaklines=true}
+
+\newcommand{\screenslot}[2]{
+  \begin{figure}[H]\centering
+    \IfFileExists{images/#1}{
+      \includegraphics[width=.92\textwidth,keepaspectratio]{images/#1}
+    }{
+      \fbox{\begin{minipage}[c][4.5cm][c]{.86\textwidth}\centering
+        \Large\textbf{Capture à insérer}\\[.7em]\normalsize Fichier attendu : \texttt{\detokenize{#1}}
+      \end{minipage}}
+    }
+    \caption{#2}
+  \end{figure}
+}
+
+\begin{document}
+
+\begin{titlepage}\centering\vspace*{.6cm}
+\IfFileExists{../assets/branding/LOGO_FSTM.png}{\includegraphics[height=2.2cm]{../assets/branding/LOGO_FSTM.png}}{%
+  \IfFileExists{../Rapport_02/assets/branding/LOGO_FSTM.png}{\includegraphics[height=2.2cm]{../Rapport_02/assets/branding/LOGO_FSTM.png}}{}%
+}
+\vspace{.7cm}{\Large Université Cadi Ayyad\par}
+{\large Faculté des Sciences et Techniques de Marrakech\par}
+{\large Département d'Informatique\par}
+\vspace{1.8cm}{\color{FSTBlue}\rule{\textwidth}{1.2pt}\par}
+\vspace{.5cm}{\Huge\bfseries CipherFlow\par}\vspace{.35cm}
+{\LARGE Rapport 04\par}\vspace{.3cm}
+{\Large Refonte UI/UX, thème Catppuccin et barre latérale glisser-déposer\par}
+\vspace{.5cm}{\color{FSTBlue}\rule{\textwidth}{1.2pt}\par}
+\vspace{1.2cm}\begin{minipage}{.82\textwidth}\large
+\textbf{Équipe du projet}\\[.5em]
+Mohamed El Bouchir (Chef de projet)\\
+Bilal Akensouss\\
+Mohammed Alhayane\\
+Salmane Elouzi
+\end{minipage}
+\vfill{\large Module : Développement Frontend\par}
+\vspace{.3cm}{\large Année universitaire 2026--2027\par}
+\vspace{.3cm}{\large \today\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Résumé}\addcontentsline{toc}{chapter}{Résumé}
+Ce quatrième rapport présente les évolutions réalisées sur CipherFlow depuis la version précédente (commit \texttt{0a6a150}, couverte jusqu'au Rapport 03). L'application a connu une refonte visuelle complète autour de la palette Catppuccin (modes clair Latte et sombre Mocha), une simplification de la navigation, une réorganisation de la page d'accueil et du Guide, ainsi qu'une refonte ergonomique du Workbench intégrant une barre latérale rétractable avec glisser-déposer des opérations et des recettes.
+Les captures d'écran insérées dans ce document ont été réalisées directement à partir de l'application compilée et exécutée localement.
+
+\medskip
+\noindent\textbf{Mots-clés :} React, TypeScript, Tailwind CSS 4, Catppuccin, UX, Drag-and-Drop, Vite.
+
+\tableofcontents
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Objectifs de la période}
+À l'issue du Rapport 03, CipherFlow disposait d'un socle fonctionnel (Workbench, vue Recipes séparée et premier prototype de Guide), mais plusieurs points d'ergonomie restaient à améliorer :
+\begin{enumerate}
+  \item Unifier l'identité visuelle sur les trois pages (\texttt{index.html}, \texttt{guide.html} et \texttt{app.html}) avec un thème clair/sombre cohérent.
+  \item Alléger les en-têtes jugés répétitifs en supprimant les raccourcis superflus et en stabilisant leur hauteur.
+  \item Rendre la page d'accueil plus propre et plus lisible, tout en mettant en évidence l'accès au Guide pour les nouveaux utilisateurs.
+  \item Remplacer la navigation encadrée du Guide par une table des matières discrète inspirée de Notion, centrée verticalement à gauche.
+  \item Supprimer la page \texttt{Recipes} séparée et la modale \texttt{Add Operation} au profit d'une barre latérale rétractable directement dans le Workbench, avec glisser-déposer et mode \textit{Replace / Add}.
+\end{enumerate}
+
+\chapter{Changements par rapport à la version précédente}
+
+\section{Synthèse comparative}
+Le tableau~\ref{tab:diff-v3-v4} résume les différences principales entre l'état décrit dans le Rapport 03 et la version actuelle sur la branche \texttt{main} (commit \texttt{f9d1d20}).
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Élément} & \textbf{Version précédente (Rapport 03)} & \textbf{Version actuelle (Rapport 04)} \\
+\hline
+Thème et couleurs & Palette Slate/Sky fixe, mode clair uniquement. & Palette Catppuccin Latte (clair) / Mocha (sombre) avec bascule persistante (\texttt{src/theme.ts}). \\
+\hline
+Favicon & Icône par défaut (\texttt{favicon.ico}), absente sur \texttt{app.html}. & Favicon SVG (\texttt{public/favicon.svg}) affichant un \textbf{C} en \textit{Plus Jakarta Sans}, lié sur toutes les pages. \\
+\hline
+En-têtes & Liens de navigation multiples et bouton \textit{Open the app} répétitif. & En-tête stable (\texttt{h-14}) conservant uniquement le nom \textbf{CipherFlow} et le bouton de thème (plus \textit{Start Recipe} dans le Workbench). \\
+\hline
+Page d'accueil & Navigation haute, bloc d'appel à l'action dupliqué en bas de page. & Fond animé discret de type Matrix (\texttt{canvas}), TOC latérale style Notion, CTA principal vers le Guide, bas de page épuré. \\
+\hline
+Page Guide & Barre latérale encadrée avec grille Bootstrap 5 et clic uniquement. & TOC latérale sans carte centrée à gauche avec suivi au défilement (\texttt{IntersectionObserver}), CTA \textit{Go to the Workbench} en fin de page. \\
+\hline
+Workbench & Page \texttt{Recipes} séparée (\texttt{PresetsView}) et modale \texttt{Add Operation}. & Barre latérale rétractable (\textit{Library}) avec sections \textbf{Operations} et \textbf{Recipes}, glisser-déposer et mode \textbf{Replace / Add}. \\
+\hline
+\end{tabularx}
+\caption{Comparaison entre la version précédente et la version actuelle de CipherFlow.}
+\label{tab:diff-v3-v4}
+\end{table}
+
+\chapter{Travaux effectivement réalisés}
+
+\section{Identité visuelle, thème Catppuccin et favicon}
+Un système de thème complet a été introduit dans \texttt{src/index.css} et \texttt{src/theme.ts} :
+\begin{itemize}
+  \item Les variables CSS Catppuccin (\texttt{--ctp-base}, \texttt{--ctp-mantle}, \texttt{--ctp-surface0}, \texttt{--ctp-blue}, \texttt{--ctp-text}, etc.) s'adaptent dynamiquement selon l'attribut \texttt{data-theme="light|dark"} sur \texttt{<html>}.
+  \item Le choix de l'utilisateur est mémorisé dans \texttt{localStorage} sous la clé \texttt{cipherflow-theme}, avec un script inline dans le \texttt{<head>} de chaque page HTML pour éviter tout flash visuel au chargement.
+  \item Un nouveau favicon vectoriel (\texttt{public/favicon.svg}) reprend la lettre \textbf{C} dans la même police d'affichage (\textit{Plus Jakarta Sans}) que le titre \textbf{CipherFlow} de l'en-tête.
+\end{itemize}
+
+\section{Page d'accueil (\texttt{index.html} et \texttt{src/landing.ts})}
+La page d'accueil a été entièrement repensée pour gagner en sobriété et en lisibilité :
+\begin{itemize}
+  \item \textbf{En-tête minimal et stable} : hauteur fixe \texttt{h-14}, ne conservant que le logo \textbf{CipherFlow} et le bouton de thème.
+  \item \textbf{Animation Matrix discrète} : un élément \texttt{<canvas id="matrix-bg">} en arrière-plan dessine des caractères hexadécimaux et binaires à faible opacité, en s'adaptant au thème actif et en respectant \texttt{prefers-reduced-motion}.
+  \item \textbf{Table des matières latérale} : une navigation discrète sans carte, centrée verticalement à gauche sur grand écran, indique la section active (\textit{Overview}, \textit{How it works}, \textit{Operations}) via \texttt{IntersectionObserver}.
+  \item \textbf{Mise en avant du Guide} : le bouton principal \textit{Get started with the Guide} oriente directement les nouveaux utilisateurs vers la documentation, et le bloc final redondant a été retiré.
+\end{itemize}
+
+\screenslot{landing_light.png}{Nouvelle page d'accueil en mode clair (Catppuccin Latte) avec en-tête épuré, fond Matrix discret et TOC latérale.}
+
+\screenslot{landing_dark.png}{Nouvelle page d'accueil en mode sombre (Catppuccin Mocha).}
+
+\section{Refonte de la page Guide (\texttt{GuidePage.tsx} et \texttt{guide.css})}
+La page \texttt{guide.html} a été alignée sur la même direction esthétique :
+\begin{itemize}
+  \item \textbf{En-tête unifié} : \texttt{SiteHeader.tsx} n'affiche plus que \textbf{CipherFlow} et \texttt{ThemeToggle}.
+  \item \textbf{TOC sans carte et centrée} : l'ancien menu latéral encadré (qui utilisait \texttt{bootstrap-grid}) a été remplacé par une table des matières épurée, centrée verticalement à gauche, avec synchronisation automatique au défilement.
+  \item \textbf{Bouton de fin de parcours} : un bloc \textit{Try it in the Workbench} avec le bouton \textbf{Go to the Workbench} clôt le Guide à la place de l'ancien bouton en haut de page.
+  \item \textbf{Contenu mis à jour} : les chapitres expliquent désormais l'utilisation de la barre latérale rétractable, le glisser-déposer et le mode \textit{Replace / Add}.
+\end{itemize}
+
+\screenslot{guide_light.png}{Page Guide en mode clair (Catppuccin Latte) avec table des matières discrète à gauche.}
+
+\screenslot{guide_dark.png}{Page Guide en mode sombre (Catppuccin Mocha).}
+
+\section{Workbench : barre latérale rétractable et glisser-déposer}
+Le coeur de l'atelier (\texttt{src/App.tsx}, \texttt{src/components/WorkbenchSidebar.tsx}, \texttt{src/components/RecipePipeline.tsx} et \texttt{src/components/TopBar.tsx}) a été profondément simplifié et enrichi :
+\begin{itemize}
+  \item \textbf{Suppression des vues redondantes} : les raccourcis \textit{Workbench} / \textit{Recipes} de la \texttt{TopBar}, la vue séparée \texttt{PresetsView} et la modale \texttt{AddOperationModal} (ainsi que le bouton \textit{Add Operation} dans la zone Recipe) ont été supprimés.
+  \item \textbf{Barre latérale rétractable (\textit{Library})} : située à gauche du Workbench, elle peut être repliée en un rail d'icônes compact (\texttt{PanelLeftClose} / \texttt{PanelLeftOpen}) et contient deux sections elles-mêmes rétractables :
+  \begin{enumerate}
+    \item \textbf{Operations} (en haut) : champ de filtrage et liste des algorithmes disponibles, avec ajout rapide via \texttt{+} ou glisser-déposer vers le pipeline.
+    \item \textbf{Recipes} (en dessous) : liste des recettes prédéfinies et sauvegardées, avec suppression des recettes personnalisées et sélecteur de mode \textbf{Replace / Add}.
+  \end{enumerate}
+  \item \textbf{Glisser-déposer complet dans le pipeline} :
+  \begin{itemize}
+    \item Les cartes d'opérations dans \texttt{RecipePipeline} sont déplaçables par glisser-déposer pour modifier leur ordre (hors mode \textit{Decrypt}).
+    \item Déposer une opération depuis la barre latérale sur une carte l'insère à cette position précise (ou à la fin si déposée sur le conteneur).
+    \item En mode \textbf{Replace}, déposer ou cliquer une recette remplace le pipeline et l'entrée ; en mode \textbf{Add}, les étapes de la recette sont insérées à l'endroit du dépôt sans écraser la chaîne existante.
+  \end{itemize}
+\end{itemize}
+
+\screenslot{workbench_light.png}{Workbench en mode clair (Catppuccin Latte) avec barre latérale rétractable, mode Replace/Add et pipeline glisser-déposer.}
+
+\screenslot{workbench_dark.png}{Workbench en mode sombre (Catppuccin Mocha).}
+
+\chapter{Résultats, vérifications et difficultés}
+
+\section{Vérifications techniques}
+Toutes les modifications ont été validées après la dernière édition sur la branche \texttt{main} (commit \texttt{f9d1d20}) à l'aide des commandes suivantes :
+\begin{lstlisting}[style=terminal]
+npm run lint   # tsc --noEmit : 0 erreur TypeScript
+npm run build  # vite build : 1937 modules transformes, dist/ genere en 3.05s
+\end{lstlisting}
+Le dépôt GitHub (\url{https://github.com/mohamed-el-bouchir/cipherflow}) a été mis à jour par fusion (\textit{fast-forward}) de la branche \texttt{feat/landing-restyle} vers \texttt{main}.
+
+\section{Difficultés rencontrées et solutions}
+\begin{itemize}
+  \item \textbf{Conflits de dépendances npm initiaux} : le fichier \texttt{package.json} contenait des versions incompatibles (notamment \texttt{esbuild} et des versions majeures inexistantes). Les versions ont été alignées sur des versions stables compatibles (\texttt{react 18.3.1}, \texttt{vite 5.4.11}, \texttt{typescript 5.6.3}, \texttt{tailwindcss 4.0.0}, \texttt{motion 11.11.17}).
+  \item \textbf{Redondance entre barre latérale et modale} : la présence simultanée d'une barre latérale d'opérations et d'un bouton \textit{Add Operation} dupliquait l'action d'ajout. La suppression de la modale dans \texttt{App.tsx} et \texttt{RecipePipeline.tsx} a rendu l'interface plus directe.
+  \item \textbf{Coexistence du glisser-déposer avec le mode Decrypt} : en mode \textit{Decrypt}, l'ordre d'exécution est inversé automatiquement à l'affichage ; le glisser-déposer de réorganisation est donc désactivé dans ce mode pour préserver l'intégrité de l'ordre source.
+\end{itemize}
+
+\chapter{État d'avancement et prochaines étapes}
+L'interface socle, le système de thème, la documentation intégrée et l'ergonomie du Workbench sont désormais stabilisés sur \texttt{main}. La prochaine étape (prévue pour le Rapport 05) consistera à :
+\begin{enumerate}
+  \item Ajouter de nouveaux algorithmes et leurs composants \texttt{Visualizer} respectifs via le registre \texttt{src/algorithms/registry.ts} (exemples : Vigenère, encodage hexadécimal, hachage).
+  \item Réaliser des tests utilisateurs complets sur les différents scénarios de glisser-déposer et de chaînage multi-étapes.
+\end{enumerate}
+
+\end{document}
