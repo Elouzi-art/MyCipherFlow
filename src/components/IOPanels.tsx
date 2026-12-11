@@ -11,7 +11,7 @@ const SAMPLE_INPUTS = ['HELLO LAB', 'Packet42', 'CipherFlow'];
 
 export function InputPanel({input, onChangeInput}: InputPanelProps) {
   return (
-    <section className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
+    <section data-tour="input" className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
           <h2 className="font-display text-sm font-semibold text-ctp-text">Input</h2>
@@ -83,7 +83,7 @@ export function OutputPanel({
   }
 
   return (
-    <section className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
+    <section data-tour="output" className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-2.5">
           <h2 className="font-display text-sm font-semibold text-ctp-text">
@@ -123,6 +123,7 @@ export function OutputPanel({
             type="button"
             disabled={!finalOutput}
             onClick={() => onUseAsInput(finalOutput)}
+            data-tour="send-to-input"
             title="Send output back to Input to test round-trip decryption"
             className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle disabled:opacity-40 whitespace-nowrap shrink-0"
           >

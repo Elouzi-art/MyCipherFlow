@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
-import {ArrowRight, BookOpen, CheckCircle2, ChevronDown, Code2, Film, Layers3, Play, Workflow} from 'lucide-react';
+import {ArrowRight, BookOpen, CheckCircle2, ChevronDown, Code2, Compass, Film, Layers3, Play, Workflow} from 'lucide-react';
+import {TOUR_QUERY_PARAM, TourMenu} from '../../tour';
 import './guide.css';
 
 type SectionId = 'introduction' | 'getting-started' | 'pipeline' | 'algorithms' | 'animations' | 'recipes';
@@ -43,6 +44,12 @@ function Step({number, title, children}: {number: string; title: string; childre
 export function GuidePage() {
   const [activeSection, setActiveSection] = useState<SectionId>('introduction');
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
+  const [tourMenuOpen, setTourMenuOpen] = useState(false);
+
+  // The tour spotlights the real Workbench, so picking a topic opens app.html with that tour.
+  function launchTour(tourId: string) {
+    window.location.assign(`app.html?${TOUR_QUERY_PARAM}=${encodeURIComponent(tourId)}`);
+  }
 
   function navigateTo(id: SectionId) {
     setActiveSection(id);
@@ -108,6 +115,9 @@ export function GuidePage() {
               <div className="guide-welcome-actions">
                 <button type="button" onClick={() => navigateTo('getting-started')} className="guide-primary-button">
                   Start learning <ArrowRight size={15} />
+                </button>
+                <button type="button" onClick={() => setTourMenuOpen(true)} className="guide-secondary-button">
+                  <Compass size={15} /> Launch interactive guide
                 </button>
                 <span>Beginner friendly · 5–10 min</span>
               </div>
@@ -230,6 +240,13 @@ export function GuidePage() {
           </section>
         </div>
       </div>
+
+      <TourMenu
+        open={tourMenuOpen}
+        onClose={() => setTourMenuOpen(false)}
+        onSelect={launchTour}
+        footnote="Your choice opens the Workbench with a step-by-step tour. Press Esc at any time to leave it."
+      />
     </main>
   );
 }

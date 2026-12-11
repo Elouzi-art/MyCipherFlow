@@ -55,6 +55,7 @@ export function WorkbenchSidebar({
   if (!sidebarOpen) {
     return (
       <aside
+        data-tour="sidebar"
         aria-label="Workbench sidebar (collapsed)"
         className="flex shrink-0 flex-row items-center justify-between gap-2 border-b border-ctp-surface0 bg-ctp-base px-3 py-2 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-12 lg:flex-col lg:justify-start lg:border-r lg:border-b-0 lg:px-0 lg:py-3"
       >
@@ -100,6 +101,7 @@ export function WorkbenchSidebar({
 
   return (
     <aside
+      data-tour="sidebar"
       aria-label="Workbench sidebar"
       className="flex w-full shrink-0 flex-col border-b border-ctp-surface0 bg-ctp-base lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-72 lg:border-r lg:border-b-0"
     >
@@ -122,7 +124,7 @@ export function WorkbenchSidebar({
       {/* Scrollable Sections */}
       <div className="flex-1 divide-y divide-ctp-surface0 overflow-y-auto">
         {/* Retractable Section 1: Operations */}
-        <div>
+        <div data-tour="operations">
           <button
             type="button"
             onClick={() => setOperationsOpen((prev) => !prev)}
@@ -198,7 +200,7 @@ export function WorkbenchSidebar({
         </div>
 
         {/* Retractable Section 2: Recipes (below Operations) */}
-        <div>
+        <div data-tour="recipes">
           <button
             type="button"
             onClick={() => setRecipesOpen((prev) => !prev)}
@@ -222,7 +224,7 @@ export function WorkbenchSidebar({
           {recipesOpen && (
             <div className="px-3 pb-4">
               {/* Replace / Add mode toggle */}
-              <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div data-tour="recipe-mode" className="mb-2.5 flex items-center justify-between gap-2">
                 <span className="text-[11px] text-ctp-subtext0">On drop / click</span>
                 <div className="inline-flex rounded-md bg-ctp-surface0/70 p-0.5">
                   <button

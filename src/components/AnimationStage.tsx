@@ -37,7 +37,7 @@ export function AnimationStage({
 }: AnimationStageProps) {
   if (!activeExecution) {
     return (
-      <section className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-ctp-surface0 bg-ctp-base p-8 text-center">
+      <section data-tour="animation" className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-ctp-surface0 bg-ctp-base p-8 text-center">
         <h2 className="font-display text-lg font-semibold text-ctp-text">Animation Stage</h2>
         <p className="mt-2 max-w-md text-sm text-ctp-subtext0">
           Click Add Operation in the Recipe panel above or load a saved recipe to watch text transform step by step.
@@ -53,9 +53,9 @@ export function AnimationStage({
   const Visualizer = algorithm.Visualizer;
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-xl border border-ctp-surface0 bg-ctp-base">
+    <section data-tour="animation" className="flex flex-col overflow-hidden rounded-xl border border-ctp-surface0 bg-ctp-base">
       {/* Stage Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ctp-surface0 px-5 py-3.5">
+      <div data-tour="stage-header" className="flex flex-wrap items-center justify-between gap-4 border-b border-ctp-surface0 px-5 py-3.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <span className="font-mono text-xs font-medium text-ctp-blue tabular-nums">
@@ -73,7 +73,7 @@ export function AnimationStage({
 
         {/* Multi-stage quick navigation */}
         {totalSteps > 1 && (
-          <div className="flex items-center gap-1.5">
+          <div data-tour="stage-nav" className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={activeStepIndex === 0}
@@ -186,7 +186,7 @@ export function AnimationStage({
         </div>
 
         {/* Scrubber + Controls */}
-        <div className="flex flex-col gap-3">
+        <div data-tour="playback" className="flex flex-col gap-3">
           <input
             type="range"
             min={0}
@@ -236,7 +236,7 @@ export function AnimationStage({
             </div>
 
             {/* Playback Speed */}
-            <div className="flex items-center gap-1 rounded-lg bg-ctp-surface0 p-1">
+            <div data-tour="speed" className="flex items-center gap-1 rounded-lg bg-ctp-surface0 p-1">
               {SPEEDS.map((s) => (
                 <button
                   key={s}
