@@ -71,62 +71,62 @@
   xleftmargin=10pt,
 }
 
-% Page de garde reprise du modele du Rapport 02.
-% Les ressources communes sont dans ../assets/branding depuis Rapport_03/.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Custom Title Page Setup  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Reprise fidele de la page de garde du Rapport 02.
+% Seuls les chemins sont adaptes a report/Rapport_03/.
 \newcommand*{\makeCustomTitle}{
-  \newgeometry{margin=2.5cm}
-  \begin{titlepage}
-    \IfFileExists{../assets/branding/background.jpg}{
-      \ThisLRCornerWallPaper{1.2}{../assets/branding/background.jpg}
-    }{}
-    \setlength{\parindent}{0pt}
+    \newgeometry{margin=2.5cm}
+    \begin{titlepage}
+        \ThisLRCornerWallPaper{1.2}{../assets/branding/background.jpg}
+        \setlength{\parindent}{0pt}
 
-    \begin{minipage}[t][0.25\textheight]{\textwidth}
-      \begin{center}
-        \IfFileExists{../assets/branding/LOGO_FSTM.png}{
-          \includegraphics[height=0.15\textheight]{../assets/branding/LOGO_FSTM.png}
-        }{}
-      \end{center}
-      \vspace{2ex}
-      \begin{center}
-        {\scshape
-          {\LARGE Université Cadi Ayyad\\}
-          {\Large Faculté des Sciences et Techniques de Marrakech\\[1ex]}
-          {\large Département d'Informatique}
-        }
-      \end{center}
-    \end{minipage}
-
-    \begin{minipage}{\textwidth}
-      \vspace{0.15\textheight}
-      \begin{center}
-        {\bfseries\huge Rapport 03 : Guide de l'application CipherFlow}
-      \end{center}
-      \vspace{3ex}
-    \end{minipage}
-
-    \begin{center}
-      {\Large Module : Développement Frontend}
-
-      \vfill
-
-      \begin{tabular}{@{}p{0.49\textwidth}@{\hspace{0.02\textwidth}}p{0.49\textwidth}@{}}
-        \begin{minipage}[t]{0.49\textwidth}
-          \large
-          \textbf{Étudiants :}\\
-          Mohamed \textsc{EL BOUCHIR}\\
-          Bilal \textsc{AKENSOUSS}\\
-          Mohammed \textsc{ALHAYANE}\\
-          Salmane \textsc{ELOUZI}
+        \begin{minipage}[t][0.25\textheight]{\textwidth}
+            \begin{center}
+                \includegraphics[height=0.15\textheight]{../assets/branding/LOGO_FSTM.png}
+            \end{center}
+            \vspace{2ex}
+            \begin{center}
+                {
+                    \scshape
+                    {\LARGE Universit\'{e} Cadi Ayyad\\}
+                    {\Large Facult\'{e} des Sciences et Techniques de Marrakech\\[1ex]}
+                    {\large D\'{e}partement d'Informatique}
+                }
+            \end{center}
         \end{minipage}
-      \end{tabular}
 
-      \vfill
+        \begin{minipage}{\textwidth}
+            \vspace{0.15\textheight}
+            \begin{center}
+                {\bfseries\huge Rapport 03 : Guide de l'application CipherFlow}
+            \end{center}
+            \vspace{3ex}
+        \end{minipage}
 
-      {\large\today}
-    \end{center}
-  \end{titlepage}
-  \restoregeometry
+        \begin{center}
+            {\\Large Module : D\'{e}veloppement Frontend}
+
+            \vfill
+
+            \begin{tabular}{@{}p{0.49\textwidth}@{\hspace{0.02\textwidth}}p{0.49\textwidth}@{}}
+                \begin{minipage}[t]{0.49\textwidth}
+                    \large
+                    \textbf{\'{E}tudiants :}\\
+                    Mohamed \textsc{EL BOUCHIR}\\
+                    Bilal \textsc{AKENSOUSS}\\
+                    Mohammed \textsc{ALHAYANE}\\
+                    Salmane \textsc{ELOUZI}
+                \end{minipage}
+            \end{tabular}
+
+            \vfill
+
+            {\large\today}
+        \end{center}
+    \end{titlepage}
+    \restoregeometry
 }
 
 \newcommand{\screenslot}[2]{\begin{figure}[H]\centering
