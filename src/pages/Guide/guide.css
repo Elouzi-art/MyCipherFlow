@@ -164,6 +164,7 @@
 
 .guide-welcome-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 13px;
   margin-top: 18px;
@@ -186,6 +187,25 @@
 
 .guide-primary-button:hover {
   background: var(--ctp-lavender);
+}
+
+.guide-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--ctp-blue) 40%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ctp-blue) 10%, transparent);
+  color: var(--ctp-blue);
+  padding: 9px 15px;
+  font: 600 12px var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.guide-secondary-button:hover {
+  border-color: var(--ctp-blue);
+  background: color-mix(in srgb, var(--ctp-blue) 20%, transparent);
 }
 
 .guide-welcome-actions > span {

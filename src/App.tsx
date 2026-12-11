@@ -6,6 +6,8 @@ import {InputPanel, OutputPanel} from './components/IOPanels';
 import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
 import {WorkbenchSidebar} from './components/WorkbenchSidebar';
+import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
+import type {TourDefinition} from './tour';
 
 const SAVED_RECIPES_KEY = 'cipherflow_saved_recipes_v1';
 
@@ -54,6 +56,10 @@ export default function App() {
   const [frameIndex, setFrameIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<0.5 | 1 | 2>(1);
+
+  // Interactive guide: started from the Guide page (?tour=<id>) or from the top bar.
+  const [activeTour, setActiveTour] = useState<TourDefinition | null>(() => getTourFromUrl());
+  const [tourMenuOpen, setTourMenuOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -259,6 +265,19 @@ export default function App() {
     if (recipe) handleLoadPreset(recipe, insertIndex);
   }
 
+  function handleStartTour(tourId: string) {
+    const tour = TOUR_MAP[tourId];
+    if (!tour) return;
+    setIsPlaying(false);
+    setTourMenuOpen(false);
+    setActiveTour(tour);
+  }
+
+  function handleCloseTour() {
+    setActiveTour(null);
+    clearTourFromUrl();
+  }
+
   function handleTogglePlay() {
     if (!activeExecution) return;
     if (!isPlaying && frameIndex >= totalFrames - 1 && safeStepIndex >= executedSteps.length - 1) {
@@ -274,6 +293,7 @@ export default function App() {
         isPlaying={isPlaying}
         canPlay={Boolean(activeExecution)}
         onTogglePlay={handleTogglePlay}
+        onOpenGuide={() => setTourMenuOpen(true)}
       />
 
       <div className="flex flex-1 flex-col lg:flex-row">
@@ -358,6 +378,24 @@ export default function App() {
           />
         </main>
       </div>
+
+      <TourMenu
+        open={tourMenuOpen}
+        onClose={() => setTourMenuOpen(false)}
+        onSelect={handleStartTour}
+      />
+
+      {activeTour && (
+        <TourOverlay
+          key={activeTour.id}
+          tour={activeTour}
+          onClose={handleCloseTour}
+          onOpenMenu={() => {
+            handleCloseTour();
+            setTourMenuOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }

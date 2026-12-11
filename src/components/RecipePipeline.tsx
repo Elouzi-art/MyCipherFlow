@@ -116,6 +116,7 @@ export function RecipePipeline({
 
   return (
     <section
+      data-tour="pipeline"
       onDragOver={handleContainerDragOver}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) {
@@ -148,7 +149,7 @@ export function RecipePipeline({
           {executedSteps.length > 0 && (
             <>
               {/* Encrypt / Decrypt Mode Toggle */}
-              <div className="flex items-center gap-0.5 rounded-md bg-ctp-surface0 p-0.5">
+              <div data-tour="decrypt-toggle" className="flex items-center gap-0.5 rounded-md bg-ctp-surface0 p-0.5">
                 <button
                   type="button"
                   onClick={() => onToggleDecryptMode(false)}
@@ -175,6 +176,7 @@ export function RecipePipeline({
               {executedSteps.length > 1 && (
                 <button
                   type="button"
+                  data-tour="reverse-order"
                   onClick={onReverseOperations}
                   title="Reverse the order of operations in this recipe"
                   className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1.5 text-xs font-medium text-ctp-subtext1 transition-colors hover:bg-ctp-mantle whitespace-nowrap shrink-0"
@@ -190,6 +192,7 @@ export function RecipePipeline({
                   setIsSaving((prev) => !prev);
                   setJustSavedName(null);
                 }}
+                data-tour="save-recipe"
                 className="inline-flex items-center gap-1.5 rounded-md border border-ctp-blue/30 bg-ctp-blue/10 px-2.5 py-1.5 text-xs font-semibold text-ctp-blue transition-colors hover:border-ctp-blue hover:bg-ctp-blue/20 whitespace-nowrap shrink-0"
               >
                 <Bookmark className="h-3.5 w-3.5" />
@@ -328,6 +331,7 @@ export function RecipePipeline({
                       onSelectStep(idx);
                     }
                   }}
+                  data-tour={idx === 0 ? 'step-card' : undefined}
                   className={`flex min-w-60 max-w-72 cursor-pointer flex-col justify-between rounded-lg border p-3 transition-colors ${
                     isCardDragOver
                       ? 'border-ctp-blue ring-2 ring-ctp-blue/40 bg-ctp-blue/10'
@@ -362,6 +366,7 @@ export function RecipePipeline({
 
                     {/* Step Actions (disabled reordering while in auto-reversed Decrypt preview to keep source order clean) */}
                     <div
+                      data-tour={idx === 0 ? 'step-actions' : undefined}
                       className="flex items-center gap-0.5 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -416,6 +421,7 @@ export function RecipePipeline({
                   {/* Auto-generated parameter controls */}
                   {algorithm.paramSchema.length > 0 && (
                     <div
+                      data-tour={idx === 0 ? 'step-params' : undefined}
                       className="mt-3 flex flex-col gap-2 border-t border-ctp-surface0 pt-2.5"
                       onClick={(e) => e.stopPropagation()}
                     >
