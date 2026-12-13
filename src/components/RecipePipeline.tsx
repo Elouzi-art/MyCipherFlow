@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowLeftRight,
   ArrowRight,
@@ -273,7 +274,7 @@ export function RecipePipeline({
           {executedSteps.map((item, idx) => {
             const isSelected = idx === activeStepIndex;
             const isCardDragOver = dragOverIdx === idx;
-            const {step, effectiveParams, isInverted, algorithm, trace, input, output} = item;
+            const {step, effectiveParams, isInverted, algorithm, trace, input, output, error} = item;
 
             return (
               <div key={`${step.instanceId}-${idx}`} className="flex items-center gap-3">
@@ -339,7 +340,9 @@ export function RecipePipeline({
                   className={`flex min-w-60 max-w-72 cursor-pointer flex-col justify-between rounded-lg border p-3 transition-colors ${
                     isCardDragOver
                       ? 'border-ctp-blue ring-2 ring-ctp-blue/40 bg-ctp-blue/10'
-                      : isSelected
+                      : error
+                        ? `border-ctp-red ${isSelected ? 'bg-ctp-red/10' : 'bg-ctp-base'}`
+                        : isSelected
                         ? isDecryptMode
                           ? 'border-ctp-peach bg-ctp-yellow/10'
                           : 'border-ctp-blue bg-ctp-blue/10'
@@ -419,6 +422,12 @@ export function RecipePipeline({
                     <ArrowRight className="h-3 w-3 shrink-0 text-ctp-blue" />
                     <span className="truncate font-semibold text-ctp-text">{truncateMiddle(output, 10)}</span>
                   </div>
+                  {error && (
+                    <p role="alert" className="mt-2 flex items-start gap-1.5 text-[11px] leading-snug text-ctp-red">
+                      <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+                      <span>{error}</span>
+                    </p>
+                  )}
 
                   {/* Auto-generated parameter controls */}
                   {algorithm.paramSchema.length > 0 && (

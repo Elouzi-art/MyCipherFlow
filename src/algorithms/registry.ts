@@ -1,7 +1,8 @@
 import {base64Algorithm} from './base64';
 import {caesarAlgorithm} from './caesar';
 import {reverseAlgorithm} from './reverse';
-import type {AnyAlgorithm, ExecutedStep, PresetRecipe, RecipeStep} from './types';
+import {errorTrace} from './errors';
+import type {AlgorithmTrace, AnyAlgorithm, ExecutedStep, PresetRecipe, RecipeStep} from './types';
 import {xorAlgorithm} from './xor';
 
 /**
@@ -101,7 +102,13 @@ export function executePipeline(
       continue;
     }
 
-    const trace = algorithm.computeTrace(currentText, effectiveParams);
+    const trace: AlgorithmTrace =
+      isDecryptMode && algorithm.irreversible
+        ? errorTrace(
+            algorithm.name,
+            `${algorithm.name} is a one-way operation: its output cannot be turned back into the input. Remove or disable this step to decrypt.`,
+          )
+        : algorithm.computeTrace(currentText, effectiveParams);
     executedSteps.push({
       step,
       effectiveParams,
@@ -111,6 +118,7 @@ export function executePipeline(
       input: currentText,
       trace,
       output: trace.finalOutput,
+      error: trace.error,
     });
     currentText = trace.finalOutput;
   }

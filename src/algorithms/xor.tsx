@@ -67,6 +67,7 @@ function errorTrace(key: string, decode: boolean, message: string): AlgorithmTra
       },
     ],
     finalOutput: '',
+    error: message,
   };
 }
 

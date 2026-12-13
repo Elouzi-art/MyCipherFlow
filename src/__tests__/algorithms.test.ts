@@ -220,3 +220,20 @@ describe('createId', () => {
     }
   });
 });
+
+describe('Step errors', () => {
+  it('exposes the error of a step that cannot run, and keeps running the next steps', () => {
+    const {executedSteps} = executePipeline('not base64!', [
+      step('1', 'base64-encode', {decode: true}),
+      step('2', 'reverse-text', {swapCase: false}),
+    ]);
+    expect(executedSteps[0].error).toMatch(/not valid Base64/);
+    expect(executedSteps[0].output).toBe('');
+    expect(executedSteps[1].error).toBeUndefined();
+  });
+
+  it('reports an empty XOR key on the step', () => {
+    const {executedSteps} = executePipeline('abc', [step('1', 'xor-cipher', {key: ''})]);
+    expect(executedSteps[0].error).toMatch(/key is empty/i);
+  });
+});

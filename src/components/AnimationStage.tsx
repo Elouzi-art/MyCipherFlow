@@ -1,4 +1,4 @@
-import {ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipBack, SkipForward} from 'lucide-react';
+import {AlertTriangle, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipBack, SkipForward} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import type {ExecutedStep} from '../algorithms/types';
 
@@ -170,7 +170,15 @@ export function AnimationStage({
             exit={{opacity: 0, y: -6}}
             transition={{duration: 0.2}}
           >
-            {activeExecution.bypassed ? (
+            {activeExecution.error ? (
+              <div
+                role="alert"
+                className="flex h-56 flex-col items-center justify-center gap-2 px-6 text-center text-sm text-ctp-red"
+              >
+                <AlertTriangle className="h-6 w-6" />
+                <span className="font-medium">{activeExecution.error}</span>
+              </div>
+            ) : activeExecution.bypassed ? (
               <div className="flex h-56 items-center justify-center text-sm text-ctp-subtext0">
                 This step is disabled: its input passes through unchanged.
               </div>
