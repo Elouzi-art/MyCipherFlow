@@ -1,0 +1,8 @@
+dist
+node_modules
+report
+package-lock.json
+*.md
+index.html
+.github
+*.html
