@@ -7,11 +7,15 @@ coverage/
 .env*
 !.env.example
 
-# LaTeX build artifacts
-report/*.aux
-report/*.toc
-report/*.out
-report/*.log
-report/*.fls
-report/*.fdb_latexmk
-report/*.synctex.gz
+# LaTeX build artifacts (any report folder)
+report/**/*.aux
+report/**/*.toc
+report/**/*.out
+report/**/*.log
+report/**/*.lof
+report/**/*.lot
+report/**/*.fls
+report/**/*.fdb_latexmk
+report/**/*.synctex.gz
+# main.pdf is the raw build output; the deliverable is copied to Rapport_XX.pdf
+report/**/main.pdf

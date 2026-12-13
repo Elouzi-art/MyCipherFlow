@@ -65,7 +65,7 @@ The structure may vary depending on the report.
 - `main.tex`: main LaTeX source file.
 - `assets/branding/`: institutional branding resources.
 - `images/`: screenshots, diagrams and report-specific illustrations.
-- `main.pdf`: default PDF output produced during compilation.
+- `main.pdf`: default PDF output produced during compilation (ignored by Git, like the other LaTeX build files).
 
 Branding resources include:
 
@@ -132,6 +132,20 @@ cp main.pdf Etat_d_avancement_Guide_Statique.pdf
 ```
 
 Keep `main.tex` as the source of truth. If the report needs to be compiled again, LaTeX will generate a new `main.pdf`.
+Only the final, named PDF (for example `Rapport_04.pdf`) is committed; `main.pdf` and the other build files are ignored by Git.
+
+### Automatic builds (GitHub Actions)
+
+The `Reports` workflow (`.github/workflows/reports.yml`) compiles every `report/Rapport_XX/main.tex`. It never commits to the repository:
+
+- **Pull request or push to `main`** that changes a report folder: only that report is compiled. Download the PDF from the run's **Artifacts** section to check it.
+- **Manual run** (Actions tab → Reports → Run workflow): every report is compiled.
+- **Publish a report**: push a tag named `rapport-XX`. The workflow compiles `Rapport_XX` and attaches `Rapport_XX.pdf` to a GitHub Release.
+
+```bash
+git tag rapport-04
+git push origin rapport-04
+```
 
 ## 4. Before submitting a report
 
