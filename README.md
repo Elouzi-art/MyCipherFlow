@@ -28,6 +28,7 @@ Users can provide input data, configure operations, inspect intermediate states,
 - **Animated execution trace**: follow each transformation step by step with playback controls.
 - **Application Guide**: standalone guide page with a Notion-style side table of contents.
 - **Keyboard and accessibility**: `Space` play/pause, `←` `→` frame by frame, `Shift` + `←` `→` stage by stage, `Home` first frame; animations follow the system "reduce motion" setting; the output and frame explanations are announced to screen readers.
+- **French / English interface**: switch from the top bar; the choice is remembered and French is used by default for French-language browsers. The step-by-step frame explanations, guided tours, Guide page and home page are still in English.
 - **Light / dark mode**: Catppuccin Latte and Mocha, remembered between visits.
 - **Extensible algorithm structure**: algorithms use shared TypeScript contracts and a registry.
 

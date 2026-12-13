@@ -16,6 +16,8 @@ import {
 import {motion} from 'motion/react';
 import {useState} from 'react';
 import type {ExecutedStep, ParamValue} from '../algorithms/types';
+import {useI18n} from '../i18n';
+import {algorithmText} from '../i18n/algorithms';
 import {DRAG_OP_MIME, DRAG_RECIPE_MIME} from './WorkbenchSidebar';
 
 const DRAG_STEP_MIME = 'application/x-cipherflow-step';
@@ -64,6 +66,7 @@ export function RecipePipeline({
   onSaveRecipe,
   shareMenu,
 }: RecipePipelineProps) {
+  const {lang, t, tp} = useI18n();
   const [isSaving, setIsSaving] = useState(false);
   const [recipeName, setRecipeName] = useState('');
   const [recipeDesc, setRecipeDesc] = useState('');
@@ -135,10 +138,10 @@ export function RecipePipeline({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h2 className="font-display text-sm font-semibold text-ctp-text">Recipe</h2>
+          <h2 className="font-display text-sm font-semibold text-ctp-text">{t('recipe.title')}</h2>
           <span className="text-xs text-ctp-subtext0 tabular-nums">
-            {executedSteps.length} {executedSteps.length === 1 ? 'operation' : 'operations'}
-            {isDecryptMode ? ' · Decrypting in reverse execution order' : ' · Executing left to right'}
+            {tp('recipe.operations', executedSteps.length)}
+            {isDecryptMode ? t('recipe.decrypting') : t('recipe.executing')}
           </span>
         </div>
 
@@ -146,7 +149,7 @@ export function RecipePipeline({
           {justSavedName && (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-ctp-green">
               <Check className="h-3.5 w-3.5" />
-              <span>Saved "{justSavedName}"</span>
+              <span>{t('recipe.saved', {name: justSavedName})}</span>
             </span>
           )}
 
@@ -163,7 +166,7 @@ export function RecipePipeline({
                   }`}
                 >
                   <Lock className="h-3 w-3" />
-                  <span>Encrypt</span>
+                  <span>{t('recipe.encrypt')}</span>
                 </button>
                 <button
                   type="button"
@@ -174,7 +177,7 @@ export function RecipePipeline({
                   }`}
                 >
                   <Unlock className="h-3 w-3" />
-                  <span>Decrypt</span>
+                  <span>{t('recipe.decrypt')}</span>
                 </button>
               </div>
 
@@ -184,11 +187,11 @@ export function RecipePipeline({
                   type="button"
                   data-tour="reverse-order"
                   onClick={onReverseOperations}
-                  title="Reverse the order of operations in this recipe"
+                  title={t('recipe.reverseOrderTitle')}
                   className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1.5 text-xs font-medium text-ctp-subtext1 transition-colors hover:bg-ctp-mantle whitespace-nowrap shrink-0"
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5 text-ctp-subtext0" />
-                  <span>Reverse Order</span>
+                  <span>{t('recipe.reverseOrder')}</span>
                 </button>
               )}
 
@@ -202,7 +205,7 @@ export function RecipePipeline({
                 className="inline-flex items-center gap-1.5 rounded-md border border-ctp-blue/30 bg-ctp-blue/10 px-2.5 py-1.5 text-xs font-semibold text-ctp-blue transition-colors hover:border-ctp-blue hover:bg-ctp-blue/20 whitespace-nowrap shrink-0"
               >
                 <Bookmark className="h-3.5 w-3.5" />
-                <span>Save as Recipe</span>
+                <span>{t('recipe.saveAs')}</span>
               </button>
             </>
           )}
@@ -218,7 +221,7 @@ export function RecipePipeline({
               }}
               className="px-2 py-1.5 text-xs font-medium text-ctp-subtext0 transition-colors hover:text-ctp-red whitespace-nowrap shrink-0"
             >
-              Clear
+              {t('recipe.clear')}
             </button>
           )}
         </div>
@@ -231,24 +234,24 @@ export function RecipePipeline({
           className="mb-3 flex flex-col gap-2.5 rounded-lg border border-ctp-blue/30 bg-ctp-blue/10 p-3 sm:flex-row sm:items-end"
         >
           <label className="flex flex-1 flex-col gap-1 text-xs">
-            <span className="font-medium text-ctp-subtext1">Recipe name</span>
+            <span className="font-medium text-ctp-subtext1">{t('recipe.name')}</span>
             <input
               type="text"
               required
               autoFocus
               value={recipeName}
               onChange={(e) => setRecipeName(e.target.value)}
-              placeholder="e.g., Shift + Base64 Payload"
+              placeholder={t('recipe.namePlaceholder')}
               className="rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1.5 text-xs text-ctp-text placeholder:text-ctp-overlay2 focus:border-ctp-blue focus:outline-none"
             />
           </label>
           <label className="flex flex-1 flex-col gap-1 text-xs">
-            <span className="font-medium text-ctp-subtext1">Description (optional)</span>
+            <span className="font-medium text-ctp-subtext1">{t('recipe.description')}</span>
             <input
               type="text"
               value={recipeDesc}
               onChange={(e) => setRecipeDesc(e.target.value)}
-              placeholder="What does this chain demonstrate?"
+              placeholder={t('recipe.descriptionPlaceholder')}
               className="rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1.5 text-xs text-ctp-text placeholder:text-ctp-overlay2 focus:border-ctp-blue focus:outline-none"
             />
           </label>
@@ -257,14 +260,14 @@ export function RecipePipeline({
               type="submit"
               className="rounded-md bg-ctp-blue px-3 py-1.5 text-xs font-semibold text-ctp-base hover:bg-ctp-lavender whitespace-nowrap"
             >
-              Save
+              {t('recipe.save')}
             </button>
             <button
               type="button"
               onClick={() => setIsSaving(false)}
               className="rounded-md border border-ctp-surface0 bg-ctp-base px-3 py-1.5 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle whitespace-nowrap"
             >
-              Cancel
+              {t('recipe.cancel')}
             </button>
           </div>
         </form>
@@ -272,9 +275,7 @@ export function RecipePipeline({
 
       {executedSteps.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-ctp-surface0 bg-ctp-mantle/60 px-4 py-8 text-center">
-          <p className="text-xs text-ctp-subtext0">
-            Your recipe is empty. Drag an operation or recipe from the sidebar, or click + to start.
-          </p>
+          <p className="text-xs text-ctp-subtext0">{t('recipe.empty')}</p>
         </div>
       ) : (
         <div className="flex flex-wrap items-stretch gap-3">
@@ -368,11 +369,13 @@ export function RecipePipeline({
                         <span className="font-mono text-xs font-medium text-ctp-overlay2 tabular-nums">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
-                        <span className="truncate text-sm font-semibold text-ctp-text">{algorithm.name}</span>
+                        <span className="truncate text-sm font-semibold text-ctp-text">
+                          {algorithmText(algorithm, lang).name}
+                        </span>
                       </div>
                       <p className="mt-0.5 text-[11px] text-ctp-subtext0 tabular-nums">
-                        {step.enabled ? `${trace.frames.length} frames` : 'Bypassed'} ·{' '}
-                        {isInverted ? 'Inverted' : algorithm.category}
+                        {step.enabled ? t('step.frames', {count: trace.frames.length}) : t('step.bypassed')} ·{' '}
+                        {isInverted ? t('step.inverted') : t(`category.${algorithm.category}`)}
                       </p>
                     </div>
 
@@ -388,7 +391,7 @@ export function RecipePipeline({
                             type="button"
                             disabled={idx === 0}
                             onClick={() => onMoveStep(idx, -1)}
-                            aria-label="Move step earlier"
+                            aria-label={t('step.moveEarlier')}
                             className="rounded p-1 text-ctp-overlay2 hover:bg-ctp-surface0 hover:text-ctp-subtext1 disabled:opacity-30"
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
@@ -397,7 +400,7 @@ export function RecipePipeline({
                             type="button"
                             disabled={idx === executedSteps.length - 1}
                             onClick={() => onMoveStep(idx, 1)}
-                            aria-label="Move step later"
+                            aria-label={t('step.moveLater')}
                             className="rounded p-1 text-ctp-overlay2 hover:bg-ctp-surface0 hover:text-ctp-subtext1 disabled:opacity-30"
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
@@ -407,7 +410,7 @@ export function RecipePipeline({
                       <button
                         type="button"
                         onClick={() => onToggleStep(step.instanceId)}
-                        aria-label={step.enabled ? 'Disable step' : 'Enable step'}
+                        aria-label={step.enabled ? t('step.disable') : t('step.enable')}
                         className="rounded p-1 text-ctp-overlay2 hover:bg-ctp-surface0 hover:text-ctp-subtext1"
                       >
                         {step.enabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
@@ -415,7 +418,7 @@ export function RecipePipeline({
                       <button
                         type="button"
                         onClick={() => onRemoveStep(step.instanceId)}
-                        aria-label="Remove step"
+                        aria-label={t('step.remove')}
                         className="rounded p-1 text-ctp-overlay2 hover:bg-ctp-red/10 hover:text-ctp-red"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -449,9 +452,12 @@ export function RecipePipeline({
                           return (
                             <label key={field.key} className="flex flex-col gap-1 text-xs">
                               <div className="flex items-center justify-between text-ctp-subtext0">
-                                <span>{field.label}</span>
+                                <span>{algorithmText(algorithm, lang).paramLabel(field.key, field.label)}</span>
                                 <span className="font-mono font-semibold text-ctp-text tabular-nums">
-                                  {value} {field.unit ?? ''}
+                                  {value}{' '}
+                                  {field.unit
+                                    ? algorithmText(algorithm, lang).paramLabel(`${field.key}.unit`, field.unit)
+                                    : ''}
                                 </span>
                               </div>
                               <input
@@ -470,7 +476,9 @@ export function RecipePipeline({
                         if (field.type === 'text') {
                           return (
                             <label key={field.key} className="flex items-center justify-between gap-2 text-xs">
-                              <span className="text-ctp-subtext0 whitespace-nowrap">{field.label}</span>
+                              <span className="text-ctp-subtext0 whitespace-nowrap">
+                                {algorithmText(algorithm, lang).paramLabel(field.key, field.label)}
+                              </span>
                               <input
                                 type="text"
                                 value={String(value ?? '')}
@@ -484,7 +492,9 @@ export function RecipePipeline({
 
                         return (
                           <label key={field.key} className="flex items-center justify-between gap-2 text-xs">
-                            <span className="text-ctp-subtext0">{field.label}</span>
+                            <span className="text-ctp-subtext0">
+                              {algorithmText(algorithm, lang).paramLabel(field.key, field.label)}
+                            </span>
                             <input
                               type="checkbox"
                               disabled={isDecryptMode && field.key === 'decode'}

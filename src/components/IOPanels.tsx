@@ -1,6 +1,7 @@
 import {ArrowUpFromLine, Check, Copy} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useState} from 'react';
+import {useI18n} from '../i18n';
 
 interface InputPanelProps {
   input: string;
@@ -10,13 +11,14 @@ interface InputPanelProps {
 const SAMPLE_INPUTS = ['HELLO LAB', 'Packet42', 'CipherFlow'];
 
 export function InputPanel({input, onChangeInput}: InputPanelProps) {
+  const {t} = useI18n();
   return (
     <section data-tour="input" className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="font-display text-sm font-semibold text-ctp-text">Input</h2>
+          <h2 className="font-display text-sm font-semibold text-ctp-text">{t('input.title')}</h2>
           <span className="font-mono text-xs text-ctp-subtext0 tabular-nums">
-            {input.length} chars · {new TextEncoder().encode(input).length} bytes
+            {t('input.stats', {chars: input.length, bytes: new TextEncoder().encode(input).length})}
           </span>
         </div>
 
@@ -38,8 +40,8 @@ export function InputPanel({input, onChangeInput}: InputPanelProps) {
         value={input}
         onChange={(e) => onChangeInput(e.target.value)}
         rows={2}
-        placeholder="Type text to send through the animated recipe..."
-        aria-label="Pipeline input text"
+        placeholder={t('input.placeholder')}
+        aria-label={t('input.aria')}
         className="w-full resize-none rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3 font-mono text-sm text-ctp-text placeholder:text-ctp-overlay2 focus:border-ctp-blue focus:bg-ctp-base focus:outline-none"
       />
     </section>
@@ -61,6 +63,7 @@ function toHexString(text: string): string {
 }
 
 export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode, onUseAsInput}: OutputPanelProps) {
+  const {t} = useI18n();
   const [outputFormat, setOutputFormat] = useState<'text' | 'hex'>('text');
   const [copied, setCopied] = useState(false);
 
@@ -88,12 +91,12 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-2.5">
           <h2 className="font-display text-sm font-semibold text-ctp-text">
-            Output {isDecryptMode ? '(Decrypted)' : ''}
+            {isDecryptMode ? t('output.decrypted') : t('output.title')}
           </h2>
           <span className="font-mono text-xs text-ctp-subtext0 tabular-nums">
-            {finalOutput.length} chars
+            {t('output.chars', {count: finalOutput.length})}
             {stageName && stageOutput !== null && stageOutput !== finalOutput
-              ? ` · Active stage (${stageName}): ${stageOutput}`
+              ? t('output.activeStage', {name: stageName, value: stageOutput})
               : ''}
           </span>
         </div>
@@ -108,7 +111,7 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
                 outputFormat === 'text' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
             >
-              Text
+              {t('output.text')}
             </button>
             <button
               type="button"
@@ -118,7 +121,7 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
                 outputFormat === 'hex' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
             >
-              Hex
+              {t('output.hex')}
             </button>
           </div>
 
@@ -127,11 +130,11 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             disabled={!finalOutput}
             onClick={() => onUseAsInput(finalOutput)}
             data-tour="send-to-input"
-            title="Send output back to Input to test round-trip decryption"
+            title={t('output.sendToInputTitle')}
             className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle disabled:opacity-40 whitespace-nowrap shrink-0"
           >
             <ArrowUpFromLine className="h-3.5 w-3.5" />
-            <span>Send to Input</span>
+            <span>{t('output.sendToInput')}</span>
           </button>
 
           <button
@@ -140,15 +143,18 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle whitespace-nowrap shrink-0"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-ctp-green" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copied ? 'Copied' : 'Copy'}</span>
+            <span>{copied ? t('output.copied') : t('output.copy')}</span>
           </button>
         </div>
       </div>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcedOutput
-          ? `Output, ${announcedOutput.length} characters: ${announcedOutput.slice(0, 200)}${announcedOutput.length > 200 ? '…' : ''}`
-          : 'Output is empty.'}
+          ? t('output.announce', {
+              count: announcedOutput.length,
+              text: `${announcedOutput.slice(0, 200)}${announcedOutput.length > 200 ? '…' : ''}`,
+            })
+          : t('output.empty')}
       </p>
 
       <AnimatePresence mode="wait">
@@ -162,7 +168,7 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             readOnly
             value={displayedOutput}
             rows={2}
-            aria-label="Pipeline output text"
+            aria-label={t('output.aria')}
             className="w-full resize-none rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3 font-mono text-sm text-ctp-text focus:outline-none"
           />
         </motion.div>

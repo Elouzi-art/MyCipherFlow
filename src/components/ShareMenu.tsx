@@ -1,5 +1,6 @@
 import {Check, Download, Link2, Share2, Upload} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
+import {useI18n} from '../i18n';
 
 interface ShareMenuProps {
   /** False when the recipe is empty: only Import is available. */
@@ -12,6 +13,7 @@ interface ShareMenuProps {
 }
 
 export function ShareMenu({canShare, getShareUrl, onExport, onImport}: ShareMenuProps) {
+  const {t} = useI18n();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<{kind: 'ok' | 'error'; text: string} | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -37,17 +39,17 @@ export function ShareMenu({canShare, getShareUrl, onExport, onImport}: ShareMenu
     const url = getShareUrl();
     try {
       await navigator.clipboard.writeText(url);
-      setStatus({kind: 'ok', text: 'Link copied to the clipboard.'});
+      setStatus({kind: 'ok', text: t('share.linkCopied')});
     } catch {
       // Clipboard unavailable (e.g. plain HTTP): show the link so it can be copied by hand.
-      window.prompt('Copy this link:', url);
+      window.prompt(t('share.copyPrompt'), url);
     }
   }
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
     const error = onImport(await file.text());
-    setStatus(error ? {kind: 'error', text: error} : {kind: 'ok', text: `Imported "${file.name}".`});
+    setStatus(error ? {kind: 'error', text: error} : {kind: 'ok', text: t('share.imported', {name: file.name})});
     if (!error) setOpen(false);
     if (fileRef.current) fileRef.current.value = '';
   }
@@ -68,7 +70,7 @@ export function ShareMenu({canShare, getShareUrl, onExport, onImport}: ShareMenu
         className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1.5 text-xs font-medium text-ctp-subtext1 transition-colors hover:bg-ctp-mantle whitespace-nowrap"
       >
         <Share2 className="h-3.5 w-3.5 text-ctp-subtext0" />
-        <span>Share</span>
+        <span>{t('share.button')}</span>
       </button>
 
       {open && (
@@ -78,7 +80,7 @@ export function ShareMenu({canShare, getShareUrl, onExport, onImport}: ShareMenu
         >
           <button type="button" role="menuitem" disabled={!canShare} onClick={handleCopyLink} className={itemClass}>
             <Link2 className="h-3.5 w-3.5" />
-            Copy share link
+            {t('share.copyLink')}
           </button>
           <button
             type="button"
@@ -86,16 +88,16 @@ export function ShareMenu({canShare, getShareUrl, onExport, onImport}: ShareMenu
             disabled={!canShare}
             onClick={() => {
               onExport();
-              setStatus({kind: 'ok', text: 'Recipe exported as JSON.'});
+              setStatus({kind: 'ok', text: t('share.exported')});
             }}
             className={itemClass}
           >
             <Download className="h-3.5 w-3.5" />
-            Export as JSON
+            {t('share.export')}
           </button>
           <button type="button" role="menuitem" onClick={() => fileRef.current?.click()} className={itemClass}>
             <Upload className="h-3.5 w-3.5" />
-            Import JSON…
+            {t('share.import')}
           </button>
           <input
             ref={fileRef}

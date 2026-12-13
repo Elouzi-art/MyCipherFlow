@@ -6,6 +6,8 @@ import {InputPanel, OutputPanel} from './components/IOPanels';
 import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
 import {WorkbenchSidebar} from './components/WorkbenchSidebar';
+import {useI18n} from './i18n';
+import {algorithmText} from './i18n/algorithms';
 import {createId} from './id';
 import {ShareMenu} from './components/ShareMenu';
 import {parseRecipeJson, recipeFromHash, recipeToHash, serializeRecipe, type SharedRecipe} from './recipeShare';
@@ -51,6 +53,7 @@ function clampInsertIndex(insertIndex: number | undefined, length: number): numb
 }
 
 export default function App() {
+  const {lang, t, tp} = useI18n();
   const [recipeDropMode, setRecipeDropMode] = useState<'replace' | 'add'>('replace');
 
   // A shared link (app.html#recipe=...) replaces the default recipe on load.
@@ -225,9 +228,7 @@ export default function App() {
     const newRecipe: PresetRecipe = {
       id: `custom-${createId()}`,
       name,
-      description:
-        description ||
-        `Custom chain of ${recipeSteps.length} ${recipeSteps.length === 1 ? 'operation' : 'operations'}.`,
+      description: description || tp('recipe.customDescription', recipeSteps.length),
       sampleInput: input,
       mode: isDecryptMode ? 'decrypt' : 'forward',
       isCustom: true,
@@ -270,8 +271,8 @@ export default function App() {
 
   function handleImportRecipe(text: string): string | null {
     const shared = parseRecipeJson(text);
-    if (!shared) return 'This file is not a CipherFlow recipe (JSON exported from CipherFlow expected).';
-    if (stepsFromPreset(shared).length === 0) return 'This recipe has no operation that CipherFlow knows.';
+    if (!shared) return t('share.errNotRecipe');
+    if (stepsFromPreset(shared).length === 0) return t('share.errNoOps');
     applySharedRecipe(shared);
     return null;
   }
@@ -454,7 +455,7 @@ export default function App() {
           <OutputPanel
             finalOutput={finalOutput}
             stageOutput={activeExecution ? activeExecution.output : null}
-            stageName={activeExecution ? activeExecution.algorithm.name : null}
+            stageName={activeExecution ? algorithmText(activeExecution.algorithm, lang).name : null}
             isDecryptMode={isDecryptMode}
             onUseAsInput={(val) => {
               setInput(val);
