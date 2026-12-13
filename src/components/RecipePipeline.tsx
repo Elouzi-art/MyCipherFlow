@@ -36,6 +36,8 @@ interface RecipePipelineProps {
   onRemoveStep: (instanceId: string) => void;
   onClearRecipe: () => void;
   onSaveRecipe: (name: string, description: string) => void;
+  /** Share / export / import menu, shown even when the recipe is empty (for Import). */
+  shareMenu?: React.ReactNode;
 }
 
 function truncateMiddle(text: string, max = 14): string {
@@ -60,6 +62,7 @@ export function RecipePipeline({
   onRemoveStep,
   onClearRecipe,
   onSaveRecipe,
+  shareMenu,
 }: RecipePipelineProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [recipeName, setRecipeName] = useState('');
@@ -201,6 +204,8 @@ export function RecipePipeline({
               </button>
             </>
           )}
+
+          {shareMenu}
 
           {executedSteps.length > 0 && (
             <button

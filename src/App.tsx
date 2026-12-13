@@ -7,6 +7,8 @@ import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
 import {WorkbenchSidebar} from './components/WorkbenchSidebar';
 import {createId} from './id';
+import {ShareMenu} from './components/ShareMenu';
+import {parseRecipeJson, recipeFromHash, recipeToHash, serializeRecipe, type SharedRecipe} from './recipeShare';
 import {loadStoredRecipes, SAVED_RECIPES_KEY} from './recipeStorage';
 import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
 import type {TourDefinition} from './tour';
@@ -23,7 +25,7 @@ function createStepInstance(algo: AnyAlgorithm, overrideParams?: AlgorithmParams
   };
 }
 
-function stepsFromPreset(preset: PresetRecipe): RecipeStep[] {
+function stepsFromPreset(preset: Pick<PresetRecipe, 'steps'>): RecipeStep[] {
   return preset.steps
     .map((s) => {
       const algo = ALGORITHM_MAP[s.algorithmId];
@@ -32,8 +34,13 @@ function stepsFromPreset(preset: PresetRecipe): RecipeStep[] {
     .filter((s): s is RecipeStep => s !== null);
 }
 
-function getInitialRecipe(): RecipeStep[] {
-  return stepsFromPreset(PRESET_RECIPES[0]);
+function downloadFile(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function clampInsertIndex(insertIndex: number | undefined, length: number): number {
@@ -43,9 +50,13 @@ function clampInsertIndex(insertIndex: number | undefined, length: number): numb
 export default function App() {
   const [recipeDropMode, setRecipeDropMode] = useState<'replace' | 'add'>('replace');
 
-  const [input, setInput] = useState(PRESET_RECIPES[0].sampleInput);
-  const [recipeSteps, setRecipeSteps] = useState<RecipeStep[]>(() => getInitialRecipe());
-  const [isDecryptMode, setIsDecryptMode] = useState(false);
+  // A shared link (app.html#recipe=...) replaces the default recipe on load.
+  const [sharedAtLoad] = useState(() => recipeFromHash(window.location.hash));
+  const [input, setInput] = useState(() => sharedAtLoad?.input ?? PRESET_RECIPES[0].sampleInput);
+  const [recipeSteps, setRecipeSteps] = useState<RecipeStep[]>(() =>
+    stepsFromPreset(sharedAtLoad ?? PRESET_RECIPES[0]),
+  );
+  const [isDecryptMode, setIsDecryptMode] = useState(() => sharedAtLoad?.mode === 'decrypt');
   const [savedRecipes, setSavedRecipes] = useState<PresetRecipe[]>(() => loadStoredRecipes());
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
@@ -64,6 +75,24 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [savedRecipes]);
+
+  // Remove "#recipe=..." once loaded so later edits are not confused with the shared version,
+  // and load a link pasted into this tab's address bar.
+  useEffect(() => {
+    function clearRecipeHash() {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    if (sharedAtLoad) clearRecipeHash();
+
+    function onHashChange() {
+      const shared = recipeFromHash(window.location.hash);
+      if (!shared) return;
+      applySharedRecipe(shared);
+      clearRecipeHash();
+    }
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [sharedAtLoad]);
 
   const {executedSteps, finalOutput} = useMemo(
     () => executePipeline(input, recipeSteps, isDecryptMode),
@@ -214,6 +243,31 @@ export default function App() {
     setIsPlaying(false);
   }
 
+  function currentSharedRecipe(): SharedRecipe {
+    return {
+      input,
+      mode: isDecryptMode ? 'decrypt' : 'forward',
+      steps: recipeSteps.map((s) => ({algorithmId: s.algorithmId, params: {...s.params}, enabled: s.enabled})),
+    };
+  }
+
+  function applySharedRecipe(shared: SharedRecipe) {
+    setInput(shared.input);
+    setRecipeSteps(stepsFromPreset(shared));
+    setIsDecryptMode(shared.mode === 'decrypt');
+    setActiveStepIndex(0);
+    setFrameIndex(0);
+    setIsPlaying(false);
+  }
+
+  function handleImportRecipe(text: string): string | null {
+    const shared = parseRecipeJson(text);
+    if (!shared) return 'This file is not a CipherFlow recipe (JSON exported from CipherFlow expected).';
+    if (stepsFromPreset(shared).length === 0) return 'This recipe has no operation that CipherFlow knows.';
+    applySharedRecipe(shared);
+    return null;
+  }
+
   function handleLoadPreset(preset: PresetRecipe, insertIndex?: number) {
     const steps = stepsFromPreset(preset);
 
@@ -313,6 +367,16 @@ export default function App() {
             onRemoveStep={handleRemoveStep}
             onClearRecipe={handleClearRecipe}
             onSaveRecipe={handleSaveRecipe}
+            shareMenu={
+              <ShareMenu
+                canShare={recipeSteps.length > 0}
+                getShareUrl={() =>
+                  `${window.location.origin}${window.location.pathname}${recipeToHash(currentSharedRecipe())}`
+                }
+                onExport={() => downloadFile('cipherflow-recipe.json', serializeRecipe(currentSharedRecipe()))}
+                onImport={handleImportRecipe}
+              />
+            }
           />
 
           {/* 3. Animation Stage Under Recipe */}

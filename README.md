@@ -23,6 +23,8 @@ Users can provide input data, configure operations, inspect intermediate states,
 - **Retractable Library Sidebar**: collapsible sidebar with retractable **Operations** and **Recipes** sections.
 - **Drag-and-Drop Pipeline**: drag operations or recipes from the sidebar onto the pipeline, and drag operation cards to reorder steps.
 - **Replace / Add Recipe Mode**: toggle whether dropping or clicking a recipe replaces the current pipeline or inserts its steps at the drop target.
+- **Share and export recipes**: copy a link that reopens the same input and recipe (`app.html#recipe=...`), or export / import it as a JSON file.
+- **Clear errors**: a step that cannot run (invalid Base64, empty key, hash in Decrypt mode...) shows why on its card.
 - **Animated execution trace**: follow each transformation step by step with playback controls.
 - **Application Guide**: standalone guide page with a Notion-style side table of contents.
 - **Light / dark mode**: Catppuccin Latte and Mocha, remembered between visits.

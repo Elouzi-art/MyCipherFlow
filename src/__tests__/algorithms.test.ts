@@ -3,6 +3,7 @@ import {ALGORITHM_MAP, ALGORITHMS, executePipeline} from '../algorithms/registry
 import {createHash} from 'node:crypto';
 import {sha256Hex} from '../algorithms/sha256';
 import {createId} from '../id';
+import {parseRecipeJson, recipeFromHash, recipeToHash, serializeRecipe, type SharedRecipe} from '../recipeShare';
 import type {AlgorithmParams, RecipeStep} from '../algorithms/types';
 import {sanitizeStoredRecipe} from '../recipeStorage';
 
@@ -308,4 +309,50 @@ describe('New algorithms', () => {
       }
     },
   );
+});
+
+describe('Recipe sharing', () => {
+  const recipe: SharedRecipe = {
+    input: 'Ça va ? 🚀 & co',
+    mode: 'decrypt',
+    steps: [
+      {algorithmId: 'vigenere-cipher', params: {key: 'CLÉ', decode: false}, enabled: true},
+      {algorithmId: 'xor-cipher', params: {key: 'K', hexOutput: true, decode: false}, enabled: false},
+    ],
+  };
+
+  it('round-trips through a share link', () => {
+    const hash = recipeToHash(recipe);
+    expect(hash).toMatch(/^#recipe=[A-Za-z0-9_-]+$/); // safe in a URL without escaping
+    expect(recipeFromHash(hash)).toEqual(recipe);
+  });
+
+  it('round-trips through the JSON export', () => {
+    expect(parseRecipeJson(serializeRecipe(recipe))).toEqual(recipe);
+  });
+
+  it.each(['', '#', '#other=1', '#recipe=', '#recipe=!!!', '#recipe=e30', `#recipe=${btoa('[1,2]')}`])(
+    'ignores an invalid link %j',
+    (hash) => {
+      expect(recipeFromHash(hash)).toBeNull();
+    },
+  );
+
+  it.each(['', 'not json', '[]', '{"format":"something-else","steps":[]}', '{"steps":"x"}'])(
+    'rejects an invalid JSON file %j',
+    (text) => {
+      expect(parseRecipeJson(text)).toBeNull();
+    },
+  );
+
+  it('drops invalid steps and params from an edited file', () => {
+    const parsed = parseRecipeJson(
+      JSON.stringify({input: 42, steps: [{algorithmId: 'rot13', params: {x: {}}}, {nope: true}]}),
+    );
+    expect(parsed).toEqual({
+      input: '',
+      mode: 'forward',
+      steps: [{algorithmId: 'rot13', params: undefined, enabled: true}],
+    });
+  });
 });
