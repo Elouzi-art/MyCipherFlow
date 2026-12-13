@@ -83,8 +83,9 @@ jobs:
       - name: Install LaTeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            texlive-latex-extra texlive-lang-french texlive-fonts-recommended
+          # Keep the recommended packages: they provide fonts such as lmodern.
+          sudo apt-get install -y \
+            texlive-latex-extra texlive-lang-french texlive-fonts-recommended lmodern
 
       - name: Compile ${{ matrix.report }}
         working-directory: report/${{ matrix.report }}
