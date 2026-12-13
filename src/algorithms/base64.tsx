@@ -129,6 +129,7 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
           },
         ],
         finalOutput: '',
+        error: decodedResult.error,
       };
     }
 

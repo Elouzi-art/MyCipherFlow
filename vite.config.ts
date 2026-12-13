@@ -14,6 +14,13 @@ export default defineConfig({
         app: path.resolve(__dirname, 'app.html'),
         guide: path.resolve(__dirname, 'guide.html'),
       },
+      output: {
+        // Libraries shared by the pages get a stable, explicit name ("vendor")
+        // instead of being named after the first app file that imports them.
+        manualChunks(id) {
+          if (id.includes('node_modules')) return 'vendor';
+        },
+      },
     },
   },
 });

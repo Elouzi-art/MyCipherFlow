@@ -24,8 +24,9 @@ export default tseslint.config(
     },
   },
   {
-    // Each algorithm module exports its definition next to its Visualizer component by design.
-    files: ['src/algorithms/**/*.tsx'],
+    // By design, algorithm modules export their definition next to their Visualizer,
+    // and the i18n module exports its provider next to its hook and helpers.
+    files: ['src/algorithms/**/*.tsx', 'src/i18n/**/*.tsx'],
     rules: {'react-refresh/only-export-components': 'off'},
   },
 );

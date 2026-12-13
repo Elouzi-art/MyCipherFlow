@@ -23,8 +23,12 @@ Users can provide input data, configure operations, inspect intermediate states,
 - **Retractable Library Sidebar**: collapsible sidebar with retractable **Operations** and **Recipes** sections.
 - **Drag-and-Drop Pipeline**: drag operations or recipes from the sidebar onto the pipeline, and drag operation cards to reorder steps.
 - **Replace / Add Recipe Mode**: toggle whether dropping or clicking a recipe replaces the current pipeline or inserts its steps at the drop target.
+- **Share and export recipes**: copy a link that reopens the same input and recipe (`app.html#recipe=...`), or export / import it as a JSON file.
+- **Clear errors**: a step that cannot run (invalid Base64, empty key, hash in Decrypt mode...) shows why on its card.
 - **Animated execution trace**: follow each transformation step by step with playback controls.
 - **Application Guide**: standalone guide page with a Notion-style side table of contents.
+- **Keyboard and accessibility**: `Space` play/pause, `←` `→` frame by frame, `Shift` + `←` `→` stage by stage, `Home` first frame; animations follow the system "reduce motion" setting; the output and frame explanations are announced to screen readers.
+- **French / English interface**: switch from the top bar; the choice is remembered and French is used by default for French-language browsers. The step-by-step frame explanations, guided tours, Guide page and home page are still in English.
 - **Light / dark mode**: Catppuccin Latte and Mocha, remembered between visits.
 - **Extensible algorithm structure**: algorithms use shared TypeScript contracts and a registry.
 
@@ -33,9 +37,16 @@ Users can provide input data, configure operations, inspect intermediate states,
 | Operation | Category | Description |
 |---|---|---|
 | Caesar Cipher | Cipher | Shifts letters in the alphabet using a configurable key |
+| ROT13 | Cipher | Caesar shift of 13; the same operation encrypts and decrypts |
+| Vigenère Cipher | Cipher | Shifts each letter by the matching letter of a repeating keyword |
+| Atbash | Cipher | Replaces each letter with its mirror in the alphabet (A↔Z) |
 | Base64 Encode / Decode | Encoding | Converts data between text and Base64 representation |
+| Hex | Encoding | Writes each UTF-8 byte as two hexadecimal digits |
+| Binary | Encoding | Writes each UTF-8 byte as 8 bits |
+| URL Encode / Decode | Encoding | Percent-encodes characters that are not safe in a URL |
 | XOR Cipher | Bitwise | Applies a bitwise XOR operation using a key |
 | Reverse Text | Text | Reverses the order of characters |
+| SHA-256 | Hash | One-way 256-bit fingerprint, with the compression rounds animated |
 
 ## Technology Stack
 

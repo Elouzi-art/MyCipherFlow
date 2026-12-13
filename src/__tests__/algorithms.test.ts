@@ -1,6 +1,9 @@
 import {describe, expect, it} from 'vitest';
 import {ALGORITHM_MAP, ALGORITHMS, executePipeline} from '../algorithms/registry';
+import {createHash} from 'node:crypto';
+import {sha256Hex} from '../algorithms/sha256';
 import {createId} from '../id';
+import {parseRecipeJson, recipeFromHash, recipeToHash, serializeRecipe, type SharedRecipe} from '../recipeShare';
 import type {AlgorithmParams, RecipeStep} from '../algorithms/types';
 import {sanitizeStoredRecipe} from '../recipeStorage';
 
@@ -133,11 +136,15 @@ describe('Stored recipes (bug 6)', () => {
 });
 
 describe('Every algorithm', () => {
-  it.each(ALGORITHMS.map((a) => [a.id, a] as const))('%s returns empty output for empty input', (_id, algo) => {
-    const trace = algo.computeTrace('', algo.defaultParams);
-    expect(trace.finalOutput).toBe('');
-    expect(trace.frames.length).toBeGreaterThan(0);
-  });
+  // Hashes are excluded: the hash of an empty input is a well-defined value.
+  it.each(ALGORITHMS.filter((a) => !a.irreversible).map((a) => [a.id, a] as const))(
+    '%s returns empty output for empty input',
+    (_id, algo) => {
+      const trace = algo.computeTrace('', algo.defaultParams);
+      expect(trace.finalOutput).toBe('');
+      expect(trace.frames.length).toBeGreaterThan(0);
+    },
+  );
 
   it.each(ALGORITHMS.filter((a) => a.invertParams).map((a) => [a.id, a] as const))(
     '%s: decode(encode(x)) === x with its default params',
@@ -218,5 +225,134 @@ describe('createId', () => {
     } finally {
       Object.defineProperty(crypto, 'randomUUID', {value: original, configurable: true});
     }
+  });
+});
+
+describe('Step errors', () => {
+  it('exposes the error of a step that cannot run, and keeps running the next steps', () => {
+    const {executedSteps} = executePipeline('not base64!', [
+      step('1', 'base64-encode', {decode: true}),
+      step('2', 'reverse-text', {swapCase: false}),
+    ]);
+    expect(executedSteps[0].error).toMatch(/not valid Base64/);
+    expect(executedSteps[0].output).toBe('');
+    expect(executedSteps[1].error).toBeUndefined();
+  });
+
+  it('reports an empty XOR key on the step', () => {
+    const {executedSteps} = executePipeline('abc', [step('1', 'xor-cipher', {key: ''})]);
+    expect(executedSteps[0].error).toMatch(/key is empty/i);
+  });
+});
+
+describe('New algorithms', () => {
+  const run = (id: string, input: string, params: AlgorithmParams = {}) =>
+    ALGORITHM_MAP[id].computeTrace(input, {...ALGORITHM_MAP[id].defaultParams, ...params});
+
+  it('ROT13 matches the reference and is its own inverse', () => {
+    expect(run('rot13', 'Hello, World!').finalOutput).toBe('Uryyb, Jbeyq!');
+    expect(run('rot13', run('rot13', 'Ça va ?').finalOutput).finalOutput).toBe('Ça va ?');
+  });
+
+  it('Atbash mirrors letters and keeps case', () => {
+    expect(run('atbash', 'Abc xyz!').finalOutput).toBe('Zyx cba!');
+  });
+
+  it('Vigenère matches the classic example and decrypts', () => {
+    expect(run('vigenere-cipher', 'ATTACKATDAWN', {key: 'LEMON'}).finalOutput).toBe('LXFOPVEFRNHR');
+    expect(run('vigenere-cipher', 'Attack at dawn!', {key: 'lemon'}).finalOutput).toBe('Lxfopv ef rnhr!');
+    expect(run('vigenere-cipher', 'LXFOPVEFRNHR', {key: 'LEMON', decode: true}).finalOutput).toBe('ATTACKATDAWN');
+  });
+
+  it('Vigenère rejects a key without letters', () => {
+    expect(run('vigenere-cipher', 'abc', {key: '123 é'}).error).toMatch(/at least one letter/);
+  });
+
+  it('Hex and Binary encode UTF-8 bytes', () => {
+    expect(run('hex-encode', 'Hé').finalOutput).toBe('48 C3 A9');
+    expect(run('binary-encode', 'A').finalOutput).toBe('01000001');
+    expect(run('hex-encode', '48c3a9', {decode: true}).finalOutput).toBe('Hé');
+    expect(run('binary-encode', '0100100001101001', {decode: true}).finalOutput).toBe('Hi');
+  });
+
+  it('Hex and Binary report invalid input', () => {
+    expect(run('hex-encode', 'xyz', {decode: true}).error).toMatch(/not valid hex/);
+    expect(run('binary-encode', '0101', {decode: true}).error).toMatch(/not valid binary/);
+  });
+
+  it('URL encoding matches encodeURIComponent and reports malformed input', () => {
+    expect(run('url-encode', 'a b&é🚀').finalOutput).toBe(encodeURIComponent('a b&é🚀'));
+    expect(run('url-encode', 'caf%C3%A9%20ok', {decode: true}).finalOutput).toBe('café ok');
+    expect(run('url-encode', '%E0%A4%A', {decode: true}).error).toMatch(/not valid URL encoding/);
+  });
+
+  it.each(['', 'abc', 'Ça va ? 🚀', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(64), 'y'.repeat(1000)])(
+    'SHA-256 of %j matches Node crypto',
+    (text) => {
+      expect(sha256Hex(text)).toBe(createHash('sha256').update(text, 'utf8').digest('hex'));
+      expect(run('sha256', text).finalOutput).toBe(sha256Hex(text));
+    },
+  );
+
+  it('SHA-256 cannot be reversed in Decrypt mode', () => {
+    const {executedSteps} = executePipeline('abc', [step('1', 'sha256', {})], true);
+    expect(executedSteps[0].error).toMatch(/one-way/);
+  });
+
+  it.each(['rot13', 'atbash', 'vigenere-cipher', 'hex-encode', 'binary-encode', 'url-encode'])(
+    '%s round-trips through a decrypt pipeline',
+    (id) => {
+      const steps = [step('1', id, {}), step('2', 'base64-encode', {})];
+      for (const text of SAMPLES) {
+        const forward = executePipeline(text, steps).finalOutput;
+        expect(executePipeline(forward, steps, true).finalOutput).toBe(text);
+      }
+    },
+  );
+});
+
+describe('Recipe sharing', () => {
+  const recipe: SharedRecipe = {
+    input: 'Ça va ? 🚀 & co',
+    mode: 'decrypt',
+    steps: [
+      {algorithmId: 'vigenere-cipher', params: {key: 'CLÉ', decode: false}, enabled: true},
+      {algorithmId: 'xor-cipher', params: {key: 'K', hexOutput: true, decode: false}, enabled: false},
+    ],
+  };
+
+  it('round-trips through a share link', () => {
+    const hash = recipeToHash(recipe);
+    expect(hash).toMatch(/^#recipe=[A-Za-z0-9_-]+$/); // safe in a URL without escaping
+    expect(recipeFromHash(hash)).toEqual(recipe);
+  });
+
+  it('round-trips through the JSON export', () => {
+    expect(parseRecipeJson(serializeRecipe(recipe))).toEqual(recipe);
+  });
+
+  it.each(['', '#', '#other=1', '#recipe=', '#recipe=!!!', '#recipe=e30', `#recipe=${btoa('[1,2]')}`])(
+    'ignores an invalid link %j',
+    (hash) => {
+      expect(recipeFromHash(hash)).toBeNull();
+    },
+  );
+
+  it.each(['', 'not json', '[]', '{"format":"something-else","steps":[]}', '{"steps":"x"}'])(
+    'rejects an invalid JSON file %j',
+    (text) => {
+      expect(parseRecipeJson(text)).toBeNull();
+    },
+  );
+
+  it('drops invalid steps and params from an edited file', () => {
+    const parsed = parseRecipeJson(
+      JSON.stringify({input: 42, steps: [{algorithmId: 'rot13', params: {x: {}}}, {nope: true}]}),
+    );
+    expect(parsed).toEqual({
+      input: '',
+      mode: 'forward',
+      steps: [{algorithmId: 'rot13', params: undefined, enabled: true}],
+    });
   });
 });

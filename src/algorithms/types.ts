@@ -1,6 +1,6 @@
 import type {ComponentType} from 'react';
 
-export type AlgorithmCategory = 'Cipher' | 'Encoding' | 'Bitwise' | 'Text';
+export type AlgorithmCategory = 'Cipher' | 'Encoding' | 'Bitwise' | 'Text' | 'Hash';
 
 /** A value an operation parameter can hold (number input, text input or checkbox). */
 export type ParamValue = string | number | boolean;
@@ -33,6 +33,8 @@ export interface AnimationFrame<TState = unknown> {
 export interface AlgorithmTrace<TState = unknown> {
   frames: AnimationFrame<TState>[];
   finalOutput: string;
+  /** Set when the step cannot run (invalid input, empty key...). Shown on the step card and the stage. */
+  error?: string;
 }
 
 export interface VisualizerProps<TState = unknown, TParams extends AlgorithmParams = AlgorithmParams> {
@@ -57,6 +59,8 @@ export interface AlgorithmDefinition<TState = unknown, TParams extends Algorithm
   computeTrace: (input: string, params: TParams) => AlgorithmTrace<TState>;
   /** Optional function returning inverted params when running a recipe in Decrypt mode */
   invertParams?: (params: TParams) => TParams;
+  /** One-way operation (e.g. a hash): it fails with an explanation in Decrypt mode. */
+  irreversible?: boolean;
   /** React component rendering a single frame using motion/react */
   Visualizer: ComponentType<VisualizerProps<TState, TParams>>;
 }
@@ -86,6 +90,8 @@ export interface ExecutedStep {
   input: string;
   trace: AlgorithmTrace;
   output: string;
+  /** Error message of this step, if it could not run. */
+  error?: string;
 }
 
 export interface PresetRecipe {

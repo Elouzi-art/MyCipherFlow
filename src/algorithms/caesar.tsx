@@ -11,7 +11,7 @@ interface CaesarCharResult {
   isLetter: boolean;
 }
 
-interface CaesarState {
+export interface CaesarState {
   activeIndex: number;
   shift: number;
   decode: boolean;
@@ -40,7 +40,7 @@ function shiftChar(
   return {result: char, isLetter: false, origIdx: null, nextIdx: null};
 }
 
-function computeCaesarTrace(input: string, params: CaesarParams) {
+export function computeCaesarTrace(input: string, params: CaesarParams) {
   // Guard against NaN/decimals coming from a cleared number field or old saved data.
   const rawShift = Number.isFinite(params.shift) ? Math.trunc(params.shift) : 0;
   const decode = params.decode;
@@ -114,7 +114,7 @@ function computeCaesarTrace(input: string, params: CaesarParams) {
   return {frames, finalOutput: fullOutput};
 }
 
-function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState, CaesarParams>) {
+export function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState, CaesarParams>) {
   const {activeIndex, shift, originalPos, targetPos, results, currentOriginal, currentShifted} = frame.state;
   const previewChars = input.slice(0, 18).split('');
   const normalizedShift = ((shift % 26) + 26) % 26;
