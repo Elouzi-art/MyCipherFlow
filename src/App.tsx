@@ -6,16 +6,19 @@ import {InputPanel, OutputPanel} from './components/IOPanels';
 import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
 import {WorkbenchSidebar} from './components/WorkbenchSidebar';
+import {loadStoredRecipes, SAVED_RECIPES_KEY} from './recipeStorage';
 import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
 import type {TourDefinition} from './tour';
 
-const SAVED_RECIPES_KEY = 'cipherflow_saved_recipes_v1';
-
-function createStepInstance(algo: AlgorithmDefinition, overrideParams?: Record<string, any>): RecipeStep {
+function createStepInstance(
+  algo: AlgorithmDefinition,
+  overrideParams?: Record<string, any>,
+  enabled = true,
+): RecipeStep {
   return {
     instanceId: `${algo.id}-${Math.random().toString(36).slice(2, 8)}`,
     algorithmId: algo.id,
-    enabled: true,
+    enabled,
     params: {
       ...algo.defaultParams,
       ...(overrideParams ?? {}),
@@ -23,25 +26,21 @@ function createStepInstance(algo: AlgorithmDefinition, overrideParams?: Record<s
   };
 }
 
-function getInitialRecipe(): RecipeStep[] {
-  const defaultPreset = PRESET_RECIPES[0];
-  return defaultPreset.steps
+function stepsFromPreset(preset: PresetRecipe): RecipeStep[] {
+  return preset.steps
     .map((s) => {
       const algo = ALGORITHM_MAP[s.algorithmId];
-      return algo ? createStepInstance(algo, s.params) : null;
+      return algo ? createStepInstance(algo, s.params, s.enabled ?? true) : null;
     })
     .filter((s): s is RecipeStep => s !== null);
 }
 
-function loadStoredRecipes(): PresetRecipe[] {
-  try {
-    const raw = window.localStorage.getItem(SAVED_RECIPES_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+function getInitialRecipe(): RecipeStep[] {
+  return stepsFromPreset(PRESET_RECIPES[0]);
+}
+
+function clampInsertIndex(insertIndex: number | undefined, length: number): number {
+  return insertIndex === undefined || insertIndex < 0 || insertIndex > length ? length : insertIndex;
 }
 
 export default function App() {
@@ -88,36 +87,31 @@ export default function App() {
   useEffect(() => {
     if (!isPlaying || !activeExecution) return;
 
-    const intervalMs = Math.round(900 / speed);
-    const timer = window.setInterval(() => {
-      setFrameIndex((prev) => {
-        if (prev < totalFrames - 1) {
-          return prev + 1;
-        }
-        if (safeStepIndex < executedSteps.length - 1) {
-          setActiveStepIndex(safeStepIndex + 1);
-          return 0;
-        }
+    // One timeout per frame: each tick reads the current frame/step from this render,
+    // so no state setter is called from inside another setter's updater.
+    const timer = window.setTimeout(() => {
+      if (frameIndex < totalFrames - 1) {
+        setFrameIndex(frameIndex + 1);
+      } else if (safeStepIndex < executedSteps.length - 1) {
+        setActiveStepIndex(safeStepIndex + 1);
+        setFrameIndex(0);
+      } else {
         setIsPlaying(false);
-        return prev;
-      });
-    }, intervalMs);
+      }
+    }, Math.round(900 / speed));
 
-    return () => window.clearInterval(timer);
-  }, [isPlaying, speed, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, speed, frameIndex, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
 
   function handleAddOperation(algo: AlgorithmDefinition, insertIndex?: number) {
     const newStep = createStepInstance(algo);
+    const target = clampInsertIndex(insertIndex, recipeSteps.length);
     setRecipeSteps((prev) => {
       const next = [...prev];
-      const target =
-        insertIndex === undefined || insertIndex < 0 || insertIndex > next.length
-          ? next.length
-          : insertIndex;
-      next.splice(target, 0, newStep);
-      setActiveStepIndex(isDecryptMode ? 0 : target);
+      next.splice(Math.min(target, next.length), 0, newStep);
       return next;
     });
+    setActiveStepIndex(isDecryptMode ? 0 : target);
     setFrameIndex(0);
     setIsPlaying(false);
   }
@@ -211,6 +205,7 @@ export default function App() {
       steps: recipeSteps.map((s) => ({
         algorithmId: s.algorithmId,
         params: {...s.params},
+        enabled: s.enabled,
       })),
     };
     setSavedRecipes((prev) => [newRecipe, ...prev]);
@@ -227,24 +222,16 @@ export default function App() {
   }
 
   function handleLoadPreset(preset: PresetRecipe, insertIndex?: number) {
-    const steps = preset.steps
-      .map((s) => {
-        const algo = ALGORITHM_MAP[s.algorithmId];
-        return algo ? createStepInstance(algo, s.params) : null;
-      })
-      .filter((s): s is RecipeStep => s !== null);
+    const steps = stepsFromPreset(preset);
 
     if (recipeDropMode === 'add') {
+      const target = clampInsertIndex(insertIndex, recipeSteps.length);
       setRecipeSteps((prev) => {
         const next = [...prev];
-        const target =
-          insertIndex === undefined || insertIndex < 0 || insertIndex > next.length
-            ? next.length
-            : insertIndex;
-        next.splice(target, 0, ...steps);
-        setActiveStepIndex(isDecryptMode ? 0 : target);
+        next.splice(Math.min(target, next.length), 0, ...steps);
         return next;
       });
+      setActiveStepIndex(isDecryptMode ? 0 : target);
     } else {
       setInput(preset.sampleInput);
       setRecipeSteps(steps);
