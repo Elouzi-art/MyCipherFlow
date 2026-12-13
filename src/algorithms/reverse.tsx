@@ -1,6 +1,8 @@
 import {motion} from 'motion/react';
 import type {AlgorithmDefinition, AnimationFrame, VisualizerProps} from './types';
 
+export type ReverseParams = {swapCase: boolean};
+
 interface ReverseToken {
   id: string;
   char: string;
@@ -21,8 +23,8 @@ function toggleCase(ch: string): string {
   return ch;
 }
 
-function computeReverseTrace(input: string, params: Record<string, any>) {
-  const swapCase = Boolean(params.swapCase);
+function computeReverseTrace(input: string, params: ReverseParams) {
+  const {swapCase} = params;
   const fullOutput = input
     .split('')
     .reverse()
@@ -109,7 +111,7 @@ function computeReverseTrace(input: string, params: Record<string, any>) {
   return {frames, finalOutput: fullOutput};
 }
 
-function ReverseVisualizer({frame}: VisualizerProps<ReverseState>) {
+function ReverseVisualizer({frame}: VisualizerProps<ReverseState, ReverseParams>) {
   const {tokens, leftIndex, rightIndex, phase} = frame.state;
 
   if (tokens.length === 0) {
@@ -166,7 +168,7 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState>) {
   );
 }
 
-export const reverseAlgorithm: AlgorithmDefinition<ReverseState> = {
+export const reverseAlgorithm: AlgorithmDefinition<ReverseState, ReverseParams> = {
   id: 'reverse-text',
   name: 'Reverse Text',
   category: 'Text',

@@ -1,12 +1,12 @@
 import {Plus, Search, X} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {ALGORITHMS} from '../algorithms/registry';
-import type {AlgorithmCategory, AlgorithmDefinition} from '../algorithms/types';
+import type {AlgorithmCategory, AnyAlgorithm} from '../algorithms/types';
 
 interface AddOperationModalProps {
   open: boolean;
   onClose: () => void;
-  onSelectOperation: (algorithm: AlgorithmDefinition) => void;
+  onSelectOperation: (algorithm: AnyAlgorithm) => void;
 }
 
 const CATEGORIES: Array<'All' | AlgorithmCategory> = ['All', 'Cipher', 'Encoding', 'Bitwise', 'Text'];

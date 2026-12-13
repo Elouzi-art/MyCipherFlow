@@ -1,9 +1,21 @@
-import type {PresetRecipe} from './algorithms/types';
+import type {AlgorithmParams, PresetRecipe} from './algorithms/types';
 
 export const SAVED_RECIPES_KEY = 'cipherflow_saved_recipes_v1';
 
-function isPlainObject(value: unknown): value is Record<string, any> {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Keeps only string / finite number / boolean values; returns undefined if nothing is left. */
+function sanitizeParams(value: unknown): AlgorithmParams | undefined {
+  if (!isPlainObject(value)) return undefined;
+  const params: AlgorithmParams = {};
+  for (const [key, v] of Object.entries(value)) {
+    if (typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) {
+      params[key] = v;
+    }
+  }
+  return Object.keys(params).length > 0 ? params : undefined;
 }
 
 /**
@@ -17,10 +29,13 @@ export function sanitizeStoredRecipe(value: unknown): PresetRecipe | null {
   }
 
   const steps: PresetRecipe['steps'] = value.steps
-    .filter((s: unknown): s is Record<string, any> => isPlainObject(s) && typeof s.algorithmId === 'string')
-    .map((s: Record<string, any>) => ({
+    .filter(
+      (s: unknown): s is Record<string, unknown> & {algorithmId: string} =>
+        isPlainObject(s) && typeof s.algorithmId === 'string',
+    )
+    .map((s) => ({
       algorithmId: s.algorithmId,
-      params: isPlainObject(s.params) ? s.params : undefined,
+      params: sanitizeParams(s.params),
       enabled: typeof s.enabled === 'boolean' ? s.enabled : true,
     }));
 

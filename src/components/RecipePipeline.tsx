@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import {motion} from 'motion/react';
 import {useState} from 'react';
-import type {ExecutedStep} from '../algorithms/types';
+import type {ExecutedStep, ParamValue} from '../algorithms/types';
 import {DRAG_OP_MIME, DRAG_RECIPE_MIME} from './WorkbenchSidebar';
 
 const DRAG_STEP_MIME = 'application/x-cipherflow-step';
@@ -26,7 +26,7 @@ interface RecipePipelineProps {
   onToggleDecryptMode: (decrypt: boolean) => void;
   onReverseOperations: () => void;
   onSelectStep: (index: number) => void;
-  onUpdateParam: (instanceId: string, key: string, value: any) => void;
+  onUpdateParam: (instanceId: string, key: string, value: ParamValue) => void;
   onToggleStep: (instanceId: string) => void;
   onMoveStep: (index: number, direction: -1 | 1) => void;
   onReorderStep: (fromIndex: number, toIndex: number) => void;

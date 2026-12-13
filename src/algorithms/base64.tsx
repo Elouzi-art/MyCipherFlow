@@ -4,6 +4,8 @@ import type {AlgorithmDefinition, AlgorithmTrace, AnimationFrame, VisualizerProp
 
 const B64_TABLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+export type Base64Params = {decode: boolean};
+
 interface Base64Block {
   chars: string[];
   bytes8: string[];
@@ -104,8 +106,8 @@ function buildDecodeBlock(b64Chunk: string[]): Base64Block {
   };
 }
 
-function computeBase64Trace(input: string, params: Record<string, any>): AlgorithmTrace<Base64State> {
-  const decode = Boolean(params.decode);
+function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace<Base64State> {
+  const {decode} = params;
 
   if (decode) {
     const cleanedInput = input.replace(/\s+/g, '');
@@ -262,7 +264,7 @@ function computeBase64Trace(input: string, params: Record<string, any>): Algorit
   return {frames, finalOutput};
 }
 
-function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
+function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
   const {decode, phase, activeBlockIndex, blocks, errorMessage} = frame.state;
 
   if (errorMessage) {
@@ -417,7 +419,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
   );
 }
 
-export const base64Algorithm: AlgorithmDefinition<Base64State> = {
+export const base64Algorithm: AlgorithmDefinition<Base64State, Base64Params> = {
   id: 'base64-encode',
   name: 'Base64',
   category: 'Encoding',

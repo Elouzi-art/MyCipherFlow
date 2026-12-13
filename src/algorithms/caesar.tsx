@@ -3,6 +3,8 @@ import type {AlgorithmDefinition, AnimationFrame, VisualizerProps} from './types
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+export type CaesarParams = {shift: number; decode: boolean};
+
 interface CaesarCharResult {
   original: string;
   shifted: string;
@@ -35,9 +37,10 @@ function shiftChar(char: string, shift: number): {result: string; isLetter: bool
   return {result: char, isLetter: false, origIdx: null, nextIdx: null};
 }
 
-function computeCaesarTrace(input: string, params: Record<string, any>) {
-  const rawShift = Number(params.shift ?? 3);
-  const decode = Boolean(params.decode);
+function computeCaesarTrace(input: string, params: CaesarParams) {
+  // Guard against NaN/decimals coming from a cleared number field or old saved data.
+  const rawShift = Number.isFinite(params.shift) ? Math.trunc(params.shift) : 0;
+  const decode = params.decode;
   const effectiveShift = decode ? -rawShift : rawShift;
 
   const fullOutput = input
@@ -108,7 +111,7 @@ function computeCaesarTrace(input: string, params: Record<string, any>) {
   return {frames, finalOutput: fullOutput};
 }
 
-function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
+function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState, CaesarParams>) {
   const {activeIndex, shift, originalPos, targetPos, results, currentOriginal, currentShifted} = frame.state;
   const previewChars = input.slice(0, 18).split('');
   const normalizedShift = ((shift % 26) + 26) % 26;
@@ -211,7 +214,7 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState>) {
   );
 }
 
-export const caesarAlgorithm: AlgorithmDefinition<CaesarState> = {
+export const caesarAlgorithm: AlgorithmDefinition<CaesarState, CaesarParams> = {
   id: 'caesar-cipher',
   name: 'Caesar Cipher',
   category: 'Cipher',

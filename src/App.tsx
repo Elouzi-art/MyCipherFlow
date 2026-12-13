@@ -1,22 +1,23 @@
 import {useEffect, useMemo, useState} from 'react';
 import {ALGORITHM_MAP, executePipeline, PRESET_RECIPES} from './algorithms/registry';
-import type {AlgorithmDefinition, PresetRecipe, RecipeStep} from './algorithms/types';
+import type {AlgorithmParams, AnyAlgorithm, ParamValue, PresetRecipe, RecipeStep} from './algorithms/types';
 import {AnimationStage} from './components/AnimationStage';
 import {InputPanel, OutputPanel} from './components/IOPanels';
 import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
 import {WorkbenchSidebar} from './components/WorkbenchSidebar';
+import {createId} from './id';
 import {loadStoredRecipes, SAVED_RECIPES_KEY} from './recipeStorage';
 import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
 import type {TourDefinition} from './tour';
 
 function createStepInstance(
-  algo: AlgorithmDefinition,
-  overrideParams?: Record<string, any>,
+  algo: AnyAlgorithm,
+  overrideParams?: AlgorithmParams,
   enabled = true,
 ): RecipeStep {
   return {
-    instanceId: `${algo.id}-${Math.random().toString(36).slice(2, 8)}`,
+    instanceId: `${algo.id}-${createId()}`,
     algorithmId: algo.id,
     enabled,
     params: {
@@ -103,7 +104,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [isPlaying, speed, frameIndex, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
 
-  function handleAddOperation(algo: AlgorithmDefinition, insertIndex?: number) {
+  function handleAddOperation(algo: AnyAlgorithm, insertIndex?: number) {
     const newStep = createStepInstance(algo);
     const target = clampInsertIndex(insertIndex, recipeSteps.length);
     setRecipeSteps((prev) => {
@@ -116,7 +117,7 @@ export default function App() {
     setIsPlaying(false);
   }
 
-  function handleUpdateParam(instanceId: string, key: string, value: any) {
+  function handleUpdateParam(instanceId: string, key: string, value: ParamValue) {
     setRecipeSteps((prev) =>
       prev.map((step) =>
         step.instanceId === instanceId
@@ -193,7 +194,7 @@ export default function App() {
 
   function handleSaveRecipe(name: string, description: string) {
     const newRecipe: PresetRecipe = {
-      id: `custom-${Date.now().toString(36)}`,
+      id: `custom-${createId()}`,
       name,
       description:
         description ||

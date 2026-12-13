@@ -13,6 +13,8 @@ import {
 } from './bytes';
 import type {AlgorithmDefinition, AlgorithmTrace, AnimationFrame, VisualizerProps} from './types';
 
+export type XorParams = {key: string; hexOutput: boolean; decode: boolean};
+
 interface XorBitRow {
   inputBit: string;
   keyBit: string;
@@ -92,10 +94,8 @@ function formatOutput(bytes: Uint8Array, decode: boolean, hexOutput: boolean): s
   return utf8DecodeStrict(bytes) ?? bytesToBinaryString(bytes);
 }
 
-function computeXorTrace(input: string, params: Record<string, any>): AlgorithmTrace<XorState> {
-  const key = String(params.key ?? '');
-  const hexOutput = Boolean(params.hexOutput);
-  const decode = Boolean(params.decode);
+function computeXorTrace(input: string, params: XorParams): AlgorithmTrace<XorState> {
+  const {key, hexOutput, decode} = params;
 
   if (key.length === 0) {
     return errorTrace(key, decode, 'The XOR key is empty. Enter at least one character in the key field.');
@@ -197,7 +197,7 @@ function computeXorTrace(input: string, params: Record<string, any>): AlgorithmT
   return {frames, finalOutput};
 }
 
-function XorVisualizer({frame}: VisualizerProps<XorState>) {
+function XorVisualizer({frame}: VisualizerProps<XorState, XorParams>) {
   const {current, completedTokens, activeByteIndex, key, streamLabels, decode, errorMessage} = frame.state;
 
   if (errorMessage) {
@@ -314,7 +314,7 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
   );
 }
 
-export const xorAlgorithm: AlgorithmDefinition<XorState> = {
+export const xorAlgorithm: AlgorithmDefinition<XorState, XorParams> = {
   id: 'xor-cipher',
   name: 'XOR Cipher',
   category: 'Bitwise',

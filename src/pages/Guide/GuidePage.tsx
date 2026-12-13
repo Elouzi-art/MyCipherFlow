@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {ArrowRight, BookOpen, CheckCircle2, ChevronDown, Code2, Compass, Film, Layers3, Play, Workflow} from 'lucide-react';
+import {ArrowRight, BookOpen, CheckCircle2, ChevronDown, Compass, Layers3, Play, Workflow} from 'lucide-react';
 import {TOUR_QUERY_PARAM, TourMenu} from '../../tour';
 import './guide.css';
 

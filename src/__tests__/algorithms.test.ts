@@ -1,12 +1,19 @@
 import {describe, expect, it} from 'vitest';
-import {ALGORITHM_MAP, executePipeline} from '../algorithms/registry';
-import type {RecipeStep} from '../algorithms/types';
+import {ALGORITHM_MAP, ALGORITHMS, executePipeline} from '../algorithms/registry';
+import {createId} from '../id';
+import type {AlgorithmParams, RecipeStep} from '../algorithms/types';
 import {sanitizeStoredRecipe} from '../recipeStorage';
 
 const xor = ALGORITHM_MAP['xor-cipher'];
 const b64 = ALGORITHM_MAP['base64-encode'];
 
-function step(id: string, algorithmId: string, params: Record<string, any>, enabled = true): RecipeStep {
+/** The Base64 output shown by the animation: its blocks put together. */
+function animatedBase64(text: string): string {
+  const blocks: Array<{encoded: string}> = b64.computeTrace(text, {decode: false}).frames.at(-1)!.state.blocks;
+  return blocks.map((b) => b.encoded).join('');
+}
+
+function step(id: string, algorithmId: string, params: AlgorithmParams, enabled = true): RecipeStep {
   return {instanceId: id, algorithmId, enabled, params};
 }
 
@@ -53,17 +60,13 @@ describe('XOR (bug 1, 3, 4)', () => {
 
 describe('Base64 (bug 2)', () => {
   it('animation blocks match the real output for non-ASCII text', () => {
-    const trace = b64.computeTrace('é', {decode: false});
-    expect(trace.finalOutput).toBe('w6k=');
-    const blocks = trace.frames.at(-1)!.state.blocks;
-    expect(blocks.map((b: any) => b.encoded).join('')).toBe('w6k=');
+    expect(b64.computeTrace('é', {decode: false}).finalOutput).toBe('w6k=');
+    expect(animatedBase64('é')).toBe('w6k=');
   });
 
   it('blocks reproduce the output prefix for multi-byte text', () => {
     const text = 'Ça€';
-    const trace = b64.computeTrace(text, {decode: false});
-    const shown = trace.frames.at(-1)!.state.blocks.map((b: any) => b.encoded).join('');
-    expect(trace.finalOutput.startsWith(shown)).toBe(true);
+    expect(b64.computeTrace(text, {decode: false}).finalOutput.startsWith(animatedBase64(text))).toBe(true);
   });
 
   it.each(SAMPLES)('round-trips %j', (text) => {
@@ -126,5 +129,94 @@ describe('Stored recipes (bug 6)', () => {
       steps: [null, {algorithmId: 3}, {algorithmId: 'reverse-text', params: 'bad'}],
     });
     expect(r?.steps).toEqual([{algorithmId: 'reverse-text', params: undefined, enabled: true}]);
+  });
+});
+
+describe('Every algorithm', () => {
+  it.each(ALGORITHMS.map((a) => [a.id, a] as const))('%s returns empty output for empty input', (_id, algo) => {
+    const trace = algo.computeTrace('', algo.defaultParams);
+    expect(trace.finalOutput).toBe('');
+    expect(trace.frames.length).toBeGreaterThan(0);
+  });
+
+  it.each(ALGORITHMS.filter((a) => a.invertParams).map((a) => [a.id, a] as const))(
+    '%s: decode(encode(x)) === x with its default params',
+    (_id, algo) => {
+      for (const text of SAMPLES) {
+        const enc = algo.computeTrace(text, algo.defaultParams).finalOutput;
+        const dec = algo.computeTrace(enc, algo.invertParams!(algo.defaultParams)).finalOutput;
+        expect(dec).toBe(text);
+      }
+    },
+  );
+});
+
+describe('Caesar', () => {
+  const caesar = ALGORITHM_MAP['caesar-cipher'];
+
+  it('shifts letters and keeps everything else', () => {
+    expect(caesar.computeTrace('Hello, World!', {shift: 3, decode: false}).finalOutput).toBe('Khoor, Zruog!');
+  });
+
+  it.each([-25, -1, 0, 1, 13, 25])('round-trips with shift %i', (shift) => {
+    for (const text of SAMPLES) {
+      const enc = caesar.computeTrace(text, {shift, decode: false}).finalOutput;
+      expect(caesar.computeTrace(enc, {shift, decode: true}).finalOutput).toBe(text);
+    }
+  });
+
+  it('treats a NaN shift as 0 instead of producing garbage', () => {
+    expect(caesar.computeTrace('ABC', {shift: Number.NaN, decode: false}).finalOutput).toBe('ABC');
+  });
+});
+
+describe('Reverse', () => {
+  const reverse = ALGORITHM_MAP['reverse-text'];
+
+  it('reverses and optionally swaps case', () => {
+    expect(reverse.computeTrace('AbC', {swapCase: false}).finalOutput).toBe('CbA');
+    expect(reverse.computeTrace('AbC', {swapCase: true}).finalOutput).toBe('cBa');
+  });
+
+  it.each([true, false])('is its own inverse (swapCase=%s)', (swapCase) => {
+    for (const text of ['', 'Hello World', 'A\tB\nC']) {
+      const once = reverse.computeTrace(text, {swapCase}).finalOutput;
+      expect(reverse.computeTrace(once, {swapCase}).finalOutput).toBe(text);
+    }
+  });
+});
+
+describe('Pipeline params', () => {
+  it('fills params missing from a step with the algorithm defaults', () => {
+    const {executedSteps} = executePipeline('ABC', [step('1', 'caesar-cipher', {})]);
+    expect(executedSteps[0].effectiveParams).toEqual({shift: 3, decode: false});
+    expect(executedSteps[0].output).toBe('DEF');
+  });
+});
+
+describe('Stored recipe params', () => {
+  it('keeps only string, finite number and boolean values', () => {
+    const r = sanitizeStoredRecipe({
+      id: 'x',
+      name: 'X',
+      steps: [{algorithmId: 'xor-cipher', params: {key: 'K', hexOutput: true, n: Infinity, o: {}, a: [1]}}],
+    });
+    expect(r?.steps[0].params).toEqual({key: 'K', hexOutput: true});
+  });
+});
+
+describe('createId', () => {
+  it('returns unique ids, with or without crypto.randomUUID', () => {
+    const ids = new Set(Array.from({length: 100}, createId));
+    expect(ids.size).toBe(100);
+
+    const original = crypto.randomUUID;
+    try {
+      // Simulate an insecure context (plain HTTP on the LAN).
+      Object.defineProperty(crypto, 'randomUUID', {value: undefined, configurable: true});
+      expect(createId()).toMatch(/^[0-9a-f]{32}$/);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', {value: original, configurable: true});
+    }
   });
 });
