@@ -148,9 +148,7 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState, ReverseParams>
               >
                 {token.char === ' ' ? '␣' : token.char}
               </div>
-              <span className="font-mono text-[11px] text-ctp-subtext0 tabular-nums">
-                [{currentIndex}]
-              </span>
+              <span className="font-mono text-[11px] text-ctp-subtext0 tabular-nums">[{currentIndex}]</span>
               <span className="h-4 text-[11px] font-medium text-ctp-blue">
                 {isLeft ? 'Left' : isRight ? 'Right' : ''}
               </span>

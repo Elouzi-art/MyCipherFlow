@@ -98,9 +98,7 @@ export function AddOperationModal({open, onClose, onSelectOperation}: AddOperati
         {/* Algorithm Options */}
         <div className="flex-1 divide-y divide-ctp-surface0 overflow-y-auto">
           {filtered.length === 0 ? (
-            <div className="p-8 text-center text-xs text-ctp-subtext0">
-              No operations match "{query}".
-            </div>
+            <div className="p-8 text-center text-xs text-ctp-subtext0">No operations match "{query}".</div>
           ) : (
             filtered.map((algo) => (
               <div

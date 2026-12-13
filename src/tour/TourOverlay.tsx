@@ -55,7 +55,12 @@ function sameLayout(a: Layout | null, b: Layout): boolean {
   const sb = b.spot;
   const spotEqual =
     (sa === null && sb === null) ||
-    (sa !== null && sb !== null && sa.top === sb.top && sa.left === sb.left && sa.width === sb.width && sa.height === sb.height);
+    (sa !== null &&
+      sb !== null &&
+      sa.top === sb.top &&
+      sa.left === sb.left &&
+      sa.width === sb.width &&
+      sa.height === sb.height);
   return spotEqual && a.pop.top === b.pop.top && a.pop.left === b.pop.left && a.pop.width === b.pop.width;
 }
 
@@ -219,7 +224,8 @@ export function TourOverlay({tour, onClose, onOpenMenu}: TourOverlayProps) {
   }, [goNext, goBack, onClose]);
 
   const spot = layout?.spot ?? null;
-  const transition = settling && !reducedMotion ? 'top .3s ease, left .3s ease, width .3s ease, height .3s ease' : 'none';
+  const transition =
+    settling && !reducedMotion ? 'top .3s ease, left .3s ease, width .3s ease, height .3s ease' : 'none';
 
   return (
     <div className="fixed inset-0 z-[70]" aria-live="polite">

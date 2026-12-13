@@ -287,7 +287,11 @@ export function RecipePipeline({
                   }}
                   onDragOver={(e) => {
                     const types = e.dataTransfer.types;
-                    if (types.includes(DRAG_STEP_MIME) || types.includes(DRAG_OP_MIME) || types.includes(DRAG_RECIPE_MIME)) {
+                    if (
+                      types.includes(DRAG_STEP_MIME) ||
+                      types.includes(DRAG_OP_MIME) ||
+                      types.includes(DRAG_RECIPE_MIME)
+                    ) {
                       e.preventDefault();
                       e.stopPropagation();
                       setDragOverIdx(idx);
@@ -354,9 +358,7 @@ export function RecipePipeline({
                         <span className="font-mono text-xs font-medium text-ctp-overlay2 tabular-nums">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
-                        <span className="truncate text-sm font-semibold text-ctp-text">
-                          {algorithm.name}
-                        </span>
+                        <span className="truncate text-sm font-semibold text-ctp-text">{algorithm.name}</span>
                       </div>
                       <p className="mt-0.5 text-[11px] text-ctp-subtext0 tabular-nums">
                         {step.enabled ? `${trace.frames.length} frames` : 'Bypassed'} ·{' '}
@@ -442,9 +444,7 @@ export function RecipePipeline({
                                 max={field.max ?? 25}
                                 step={field.step ?? 1}
                                 value={Number(value ?? 0)}
-                                onChange={(e) =>
-                                  onUpdateParam(step.instanceId, field.key, Number(e.target.value))
-                                }
+                                onChange={(e) => onUpdateParam(step.instanceId, field.key, Number(e.target.value))}
                                 className="h-1.5 w-full cursor-pointer accent-ctp-blue"
                               />
                             </label>

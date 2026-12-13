@@ -60,13 +60,7 @@ function toHexString(text: string): string {
     .join(' ');
 }
 
-export function OutputPanel({
-  finalOutput,
-  stageOutput,
-  stageName,
-  isDecryptMode,
-  onUseAsInput,
-}: OutputPanelProps) {
+export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode, onUseAsInput}: OutputPanelProps) {
   const [outputFormat, setOutputFormat] = useState<'text' | 'hex'>('text');
   const [copied, setCopied] = useState(false);
 

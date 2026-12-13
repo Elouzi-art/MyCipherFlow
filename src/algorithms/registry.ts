@@ -13,12 +13,7 @@ import {xorAlgorithm} from './xor';
  * The Add Operation popup, recipe pipeline, parameter controls, and
  * animation stage will automatically pick it up.
  */
-export const ALGORITHMS: AnyAlgorithm[] = [
-  caesarAlgorithm,
-  base64Algorithm,
-  xorAlgorithm,
-  reverseAlgorithm,
-];
+export const ALGORITHMS: AnyAlgorithm[] = [caesarAlgorithm, base64Algorithm, xorAlgorithm, reverseAlgorithm];
 
 export const ALGORITHM_MAP: Record<string, AnyAlgorithm> = Object.fromEntries(
   ALGORITHMS.map((algo) => [algo.id, algo]),

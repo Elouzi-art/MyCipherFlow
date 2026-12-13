@@ -37,7 +37,10 @@ export function AnimationStage({
 }: AnimationStageProps) {
   if (!activeExecution) {
     return (
-      <section data-tour="animation" className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-ctp-surface0 bg-ctp-base p-8 text-center">
+      <section
+        data-tour="animation"
+        className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-ctp-surface0 bg-ctp-base p-8 text-center"
+      >
         <h2 className="font-display text-lg font-semibold text-ctp-text">Animation Stage</h2>
         <p className="mt-2 max-w-md text-sm text-ctp-subtext0">
           Click Add Operation in the Recipe panel above or load a saved recipe to watch text transform step by step.
@@ -53,15 +56,23 @@ export function AnimationStage({
   const Visualizer = algorithm.Visualizer;
 
   return (
-    <section data-tour="animation" className="flex flex-col overflow-hidden rounded-xl border border-ctp-surface0 bg-ctp-base">
+    <section
+      data-tour="animation"
+      className="flex flex-col overflow-hidden rounded-xl border border-ctp-surface0 bg-ctp-base"
+    >
       {/* Stage Header */}
-      <div data-tour="stage-header" className="flex flex-wrap items-center justify-between gap-4 border-b border-ctp-surface0 px-5 py-3.5">
+      <div
+        data-tour="stage-header"
+        className="flex flex-wrap items-center justify-between gap-4 border-b border-ctp-surface0 px-5 py-3.5"
+      >
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <span className="font-mono text-xs font-medium text-ctp-blue tabular-nums">
               Stage {activeStepIndex + 1} of {totalSteps}
             </span>
-            <span aria-hidden="true" className="text-ctp-overlay1">·</span>
+            <span aria-hidden="true" className="text-ctp-overlay1">
+              ·
+            </span>
             <h2 className="font-display text-base font-semibold text-ctp-text">
               {algorithm.name} {isInverted ? '(Decrypt)' : ''}
             </h2>
@@ -184,7 +195,9 @@ export function AnimationStage({
               <span className="font-mono text-xs font-semibold text-ctp-blue tabular-nums">
                 Frame {safeFrameIndex + 1}/{totalFrames}
               </span>
-              <span aria-hidden="true" className="text-ctp-overlay1">·</span>
+              <span aria-hidden="true" className="text-ctp-overlay1">
+                ·
+              </span>
               <span className="text-sm font-semibold text-ctp-text">{currentFrame.title}</span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-ctp-subtext0">{currentFrame.explanation}</p>
@@ -249,9 +262,7 @@ export function AnimationStage({
                   type="button"
                   onClick={() => onChangeSpeed(s)}
                   className={`rounded-md px-2.5 py-1 font-mono text-xs font-medium transition-colors tabular-nums ${
-                    speed === s
-                      ? 'bg-ctp-base text-ctp-text shadow-sm'
-                      : 'text-ctp-subtext0 hover:text-ctp-text'
+                    speed === s ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0 hover:text-ctp-text'
                   }`}
                 >
                   {s}x

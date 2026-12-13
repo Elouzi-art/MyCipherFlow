@@ -135,7 +135,10 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
     const cleaned = cleanedInput.slice(0, 12);
     const blocks: Base64Block[] = [];
     for (let i = 0; i < cleaned.length; i += 4) {
-      const chunk = cleaned.slice(i, i + 4).padEnd(4, '=').split('');
+      const chunk = cleaned
+        .slice(i, i + 4)
+        .padEnd(4, '=')
+        .split('');
       blocks.push(buildDecodeBlock(chunk));
     }
 
@@ -268,11 +271,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
   const {decode, phase, activeBlockIndex, blocks, errorMessage} = frame.state;
 
   if (errorMessage) {
-    return (
-      <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">
-        {errorMessage}
-      </div>
-    );
+    return <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">{errorMessage}</div>;
   }
 
   if (blocks.length === 0) {
@@ -295,7 +294,9 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
           Active chunk {Math.max(0, activeBlockIndex) + 1} of {blocks.length}
         </span>
         <span className="font-mono">
-          {decode ? '4 Base64 chars (4 × 6 bits) → 3 bytes (24 bits)' : '3 bytes (24 bits) → 4 Base64 chars (4 × 6 bits)'}
+          {decode
+            ? '4 Base64 chars (4 × 6 bits) → 3 bytes (24 bits)'
+            : '3 bytes (24 bits) → 4 Base64 chars (4 × 6 bits)'}
         </span>
       </div>
 
@@ -395,9 +396,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
                 }}
                 transition={{duration: 0.22, delay: idx * 0.05}}
                 className={`flex flex-col items-center rounded-lg border p-3 ${
-                  showLookup
-                    ? 'border-ctp-blue/40 bg-ctp-blue/10'
-                    : 'border-ctp-surface0 bg-ctp-base'
+                  showLookup ? 'border-ctp-blue/40 bg-ctp-blue/10' : 'border-ctp-surface0 bg-ctp-base'
                 }`}
               >
                 <span className="font-mono text-xs font-medium text-ctp-subtext1">{group.bits}</span>

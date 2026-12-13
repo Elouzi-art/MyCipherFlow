@@ -22,16 +22,19 @@ interface CaesarState {
   results: CaesarCharResult[];
 }
 
-function shiftChar(char: string, shift: number): {result: string; isLetter: boolean; origIdx: number | null; nextIdx: number | null} {
+function shiftChar(
+  char: string,
+  shift: number,
+): {result: string; isLetter: boolean; origIdx: number | null; nextIdx: number | null} {
   const code = char.charCodeAt(0);
   if (code >= 65 && code <= 90) {
     const origIdx = code - 65;
-    const nextIdx = ((origIdx + shift) % 26 + 26) % 26;
+    const nextIdx = (((origIdx + shift) % 26) + 26) % 26;
     return {result: String.fromCharCode(65 + nextIdx), isLetter: true, origIdx, nextIdx};
   }
   if (code >= 97 && code <= 122) {
     const origIdx = code - 97;
-    const nextIdx = ((origIdx + shift) % 26 + 26) % 26;
+    const nextIdx = (((origIdx + shift) % 26) + 26) % 26;
     return {result: String.fromCharCode(97 + nextIdx), isLetter: true, origIdx, nextIdx};
   }
   return {result: char, isLetter: false, origIdx: null, nextIdx: null};
@@ -130,7 +133,9 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState, CaesarPar
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-xs text-ctp-subtext0">
           <span>Character stream</span>
-          <span className="tabular-nums">Showing {previewChars.length} of {input.length} chars</span>
+          <span className="tabular-nums">
+            Showing {previewChars.length} of {input.length} chars
+          </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {previewChars.map((ch, idx) => {
@@ -177,7 +182,8 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState, CaesarPar
                 transition={{duration: 0.16}}
                 className="font-mono font-medium text-ctp-blue"
               >
-                '{currentOriginal === ' ' ? '␣' : currentOriginal}' → '{currentShifted === ' ' ? '␣' : currentShifted}' (shift {shift >= 0 ? `+${shift}` : shift})
+                '{currentOriginal === ' ' ? '␣' : currentOriginal}' → '{currentShifted === ' ' ? '␣' : currentShifted}'
+                (shift {shift >= 0 ? `+${shift}` : shift})
               </motion.span>
             ) : (
               <span className="font-mono text-ctp-subtext0">Shift = {shift >= 0 ? `+${shift}` : shift}</span>
@@ -202,7 +208,9 @@ function CaesarVisualizer({frame, input}: VisualizerProps<CaesarState, CaesarPar
               >
                 <span className="font-semibold">{letter}</span>
                 <span className={`text-[10px] ${isSource ? 'text-ctp-blue' : 'text-ctp-overlay2'}`}>↓</span>
-                <span className={`font-semibold ${isTarget ? 'text-ctp-yellow' : isSource ? 'text-ctp-base' : 'text-ctp-green'}`}>
+                <span
+                  className={`font-semibold ${isTarget ? 'text-ctp-yellow' : isSource ? 'text-ctp-base' : 'text-ctp-green'}`}
+                >
                   {shiftedLetter}
                 </span>
               </div>

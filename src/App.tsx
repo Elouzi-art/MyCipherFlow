@@ -11,11 +11,7 @@ import {loadStoredRecipes, SAVED_RECIPES_KEY} from './recipeStorage';
 import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
 import type {TourDefinition} from './tour';
 
-function createStepInstance(
-  algo: AnyAlgorithm,
-  overrideParams?: AlgorithmParams,
-  enabled = true,
-): RecipeStep {
+function createStepInstance(algo: AnyAlgorithm, overrideParams?: AlgorithmParams, enabled = true): RecipeStep {
   return {
     instanceId: `${algo.id}-${createId()}`,
     algorithmId: algo.id,
@@ -74,8 +70,7 @@ export default function App() {
     [input, recipeSteps, isDecryptMode],
   );
 
-  const safeStepIndex =
-    executedSteps.length === 0 ? 0 : Math.min(activeStepIndex, executedSteps.length - 1);
+  const safeStepIndex = executedSteps.length === 0 ? 0 : Math.min(activeStepIndex, executedSteps.length - 1);
   const activeExecution = executedSteps[safeStepIndex] ?? null;
   const totalFrames = activeExecution?.trace.frames.length ?? 0;
 
@@ -90,16 +85,19 @@ export default function App() {
 
     // One timeout per frame: each tick reads the current frame/step from this render,
     // so no state setter is called from inside another setter's updater.
-    const timer = window.setTimeout(() => {
-      if (frameIndex < totalFrames - 1) {
-        setFrameIndex(frameIndex + 1);
-      } else if (safeStepIndex < executedSteps.length - 1) {
-        setActiveStepIndex(safeStepIndex + 1);
-        setFrameIndex(0);
-      } else {
-        setIsPlaying(false);
-      }
-    }, Math.round(900 / speed));
+    const timer = window.setTimeout(
+      () => {
+        if (frameIndex < totalFrames - 1) {
+          setFrameIndex(frameIndex + 1);
+        } else if (safeStepIndex < executedSteps.length - 1) {
+          setActiveStepIndex(safeStepIndex + 1);
+          setFrameIndex(0);
+        } else {
+          setIsPlaying(false);
+        }
+      },
+      Math.round(900 / speed),
+    );
 
     return () => window.clearTimeout(timer);
   }, [isPlaying, speed, frameIndex, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
@@ -119,11 +117,7 @@ export default function App() {
 
   function handleUpdateParam(instanceId: string, key: string, value: ParamValue) {
     setRecipeSteps((prev) =>
-      prev.map((step) =>
-        step.instanceId === instanceId
-          ? {...step, params: {...step.params, [key]: value}}
-          : step,
-      ),
+      prev.map((step) => (step.instanceId === instanceId ? {...step, params: {...step.params, [key]: value}} : step)),
     );
     setFrameIndex(0);
     setIsPlaying(false);
@@ -131,9 +125,7 @@ export default function App() {
 
   function handleToggleStep(instanceId: string) {
     setRecipeSteps((prev) =>
-      prev.map((step) =>
-        step.instanceId === instanceId ? {...step, enabled: !step.enabled} : step,
-      ),
+      prev.map((step) => (step.instanceId === instanceId ? {...step, enabled: !step.enabled} : step)),
     );
     setFrameIndex(0);
     setIsPlaying(false);
@@ -367,11 +359,7 @@ export default function App() {
         </main>
       </div>
 
-      <TourMenu
-        open={tourMenuOpen}
-        onClose={() => setTourMenuOpen(false)}
-        onSelect={handleStartTour}
-      />
+      <TourMenu open={tourMenuOpen} onClose={() => setTourMenuOpen(false)} onSelect={handleStartTour} />
 
       {activeTour && (
         <TourOverlay

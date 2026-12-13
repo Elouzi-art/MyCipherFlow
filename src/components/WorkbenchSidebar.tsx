@@ -160,9 +160,7 @@ export function WorkbenchSidebar({
               </div>
 
               {filteredAlgorithms.length === 0 ? (
-                <p className="py-3 text-center text-xs text-ctp-subtext0">
-                  No operations match "{query}".
-                </p>
+                <p className="py-3 text-center text-xs text-ctp-subtext0">No operations match "{query}".</p>
               ) : (
                 <ul className="space-y-1.5">
                   {filteredAlgorithms.map((algo) => (
