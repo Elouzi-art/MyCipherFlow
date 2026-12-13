@@ -56,8 +56,8 @@ Users can provide input data, configure operations, inspect intermediate states,
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Elouzi-art/MyCipherFlow.git
-cd MyCipherFlow
+git clone https://github.com/mohamed-el-bouchir/cipherflow.git
+cd cipherflow
 ```
 
 ### 2. Install dependencies
@@ -152,7 +152,7 @@ Progress reports prepared for academic supervision are maintained separately fro
 | `npm run format:check` | Check formatting without changing files |
 | `npm run build` | Build the production application |
 | `npm run preview` | Preview the production build |
-| `npm run clean` | Remove generated build output and `server.js` |
+| `npm run clean` | Remove the generated build output (`dist/`) |
 
 ---
 
