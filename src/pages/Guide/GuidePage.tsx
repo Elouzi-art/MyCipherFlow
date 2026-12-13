@@ -249,10 +249,58 @@ export function GuidePage() {
                 <span className="guide-category">Cipher</span>
               </div>
               <div>
+                <span className="guide-algo-symbol">13</span>
+                <div>
+                  <strong>ROT13</strong>
+                  <p>Caesar shift of 13: the same operation encrypts and decrypts.</p>
+                </div>
+                <span className="guide-category">Cipher</span>
+              </div>
+              <div>
+                <span className="guide-algo-symbol">Vi</span>
+                <div>
+                  <strong>Vigenère Cipher</strong>
+                  <p>Shifts each letter by the matching letter of a repeating keyword.</p>
+                </div>
+                <span className="guide-category">Cipher</span>
+              </div>
+              <div>
+                <span className="guide-algo-symbol">Az</span>
+                <div>
+                  <strong>Atbash</strong>
+                  <p>Replaces each letter with its mirror in the alphabet (A↔Z).</p>
+                </div>
+                <span className="guide-category">Cipher</span>
+              </div>
+              <div>
                 <span className="guide-algo-symbol">64</span>
                 <div>
                   <strong>Base64</strong>
                   <p>Encodes text into Base64 or decodes Base64 back into text.</p>
+                </div>
+                <span className="guide-category">Encoding</span>
+              </div>
+              <div>
+                <span className="guide-algo-symbol">0x</span>
+                <div>
+                  <strong>Hex</strong>
+                  <p>Writes each byte as two hexadecimal digits, or decodes them.</p>
+                </div>
+                <span className="guide-category">Encoding</span>
+              </div>
+              <div>
+                <span className="guide-algo-symbol">01</span>
+                <div>
+                  <strong>Binary</strong>
+                  <p>Writes each byte as 8 bits, or decodes them.</p>
+                </div>
+                <span className="guide-category">Encoding</span>
+              </div>
+              <div>
+                <span className="guide-algo-symbol">%</span>
+                <div>
+                  <strong>URL Encode</strong>
+                  <p>Percent-encodes characters that are not safe in a URL, or decodes them.</p>
                 </div>
                 <span className="guide-category">Encoding</span>
               </div>
@@ -271,6 +319,14 @@ export function GuidePage() {
                   <p>Reverses character order, with optional case swapping.</p>
                 </div>
                 <span className="guide-category">Text</span>
+              </div>
+              <div>
+                <span className="guide-algo-symbol">#</span>
+                <div>
+                  <strong>SHA-256</strong>
+                  <p>Computes a one-way 256-bit fingerprint of the text.</p>
+                </div>
+                <span className="guide-category">Hash</span>
               </div>
             </div>
           </GuideCard>

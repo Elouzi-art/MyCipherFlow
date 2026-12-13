@@ -1,4 +1,14 @@
-import {AlertTriangle, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipBack, SkipForward} from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipBack,
+  SkipForward,
+} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import type {ExecutedStep} from '../algorithms/types';
 

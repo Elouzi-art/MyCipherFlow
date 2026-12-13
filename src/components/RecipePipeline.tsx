@@ -343,12 +343,12 @@ export function RecipePipeline({
                       : error
                         ? `border-ctp-red ${isSelected ? 'bg-ctp-red/10' : 'bg-ctp-base'}`
                         : isSelected
-                        ? isDecryptMode
-                          ? 'border-ctp-peach bg-ctp-yellow/10'
-                          : 'border-ctp-blue bg-ctp-blue/10'
-                        : step.enabled
-                          ? 'border-ctp-surface0 bg-ctp-base hover:border-ctp-surface1'
-                          : 'border-ctp-surface0 bg-ctp-mantle opacity-65'
+                          ? isDecryptMode
+                            ? 'border-ctp-peach bg-ctp-yellow/10'
+                            : 'border-ctp-blue bg-ctp-blue/10'
+                          : step.enabled
+                            ? 'border-ctp-surface0 bg-ctp-base hover:border-ctp-surface1'
+                            : 'border-ctp-surface0 bg-ctp-mantle opacity-65'
                   }`}
                 >
                   {/* Step Header */}

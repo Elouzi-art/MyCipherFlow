@@ -9,7 +9,7 @@ interface AddOperationModalProps {
   onSelectOperation: (algorithm: AnyAlgorithm) => void;
 }
 
-const CATEGORIES: Array<'All' | AlgorithmCategory> = ['All', 'Cipher', 'Encoding', 'Bitwise', 'Text'];
+const CATEGORIES: Array<'All' | AlgorithmCategory> = ['All', 'Cipher', 'Encoding', 'Bitwise', 'Text', 'Hash'];
 
 export function AddOperationModal({open, onClose, onSelectOperation}: AddOperationModalProps) {
   const [query, setQuery] = useState('');

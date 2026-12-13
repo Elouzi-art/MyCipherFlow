@@ -1,8 +1,15 @@
+import {atbashAlgorithm} from './atbash';
 import {base64Algorithm} from './base64';
+import {binaryAlgorithm} from './binary';
 import {caesarAlgorithm} from './caesar';
-import {reverseAlgorithm} from './reverse';
 import {errorTrace} from './errors';
+import {hexAlgorithm} from './hex';
+import {reverseAlgorithm} from './reverse';
+import {rot13Algorithm} from './rot13';
+import {sha256Algorithm} from './sha256';
 import type {AlgorithmTrace, AnyAlgorithm, ExecutedStep, PresetRecipe, RecipeStep} from './types';
+import {urlAlgorithm} from './url';
+import {vigenereAlgorithm} from './vigenere';
 import {xorAlgorithm} from './xor';
 
 /**
@@ -14,7 +21,22 @@ import {xorAlgorithm} from './xor';
  * The Add Operation popup, recipe pipeline, parameter controls, and
  * animation stage will automatically pick it up.
  */
-export const ALGORITHMS: AnyAlgorithm[] = [caesarAlgorithm, base64Algorithm, xorAlgorithm, reverseAlgorithm];
+export const ALGORITHMS: AnyAlgorithm[] = [
+  // Ciphers
+  caesarAlgorithm,
+  rot13Algorithm,
+  vigenereAlgorithm,
+  atbashAlgorithm,
+  // Encodings
+  base64Algorithm,
+  hexAlgorithm,
+  binaryAlgorithm,
+  urlAlgorithm,
+  // Bitwise, text, hash
+  xorAlgorithm,
+  reverseAlgorithm,
+  sha256Algorithm,
+];
 
 export const ALGORITHM_MAP: Record<string, AnyAlgorithm> = Object.fromEntries(
   ALGORITHMS.map((algo) => [algo.id, algo]),

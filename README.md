@@ -33,9 +33,16 @@ Users can provide input data, configure operations, inspect intermediate states,
 | Operation | Category | Description |
 |---|---|---|
 | Caesar Cipher | Cipher | Shifts letters in the alphabet using a configurable key |
+| ROT13 | Cipher | Caesar shift of 13; the same operation encrypts and decrypts |
+| Vigenère Cipher | Cipher | Shifts each letter by the matching letter of a repeating keyword |
+| Atbash | Cipher | Replaces each letter with its mirror in the alphabet (A↔Z) |
 | Base64 Encode / Decode | Encoding | Converts data between text and Base64 representation |
+| Hex | Encoding | Writes each UTF-8 byte as two hexadecimal digits |
+| Binary | Encoding | Writes each UTF-8 byte as 8 bits |
+| URL Encode / Decode | Encoding | Percent-encodes characters that are not safe in a URL |
 | XOR Cipher | Bitwise | Applies a bitwise XOR operation using a key |
 | Reverse Text | Text | Reverses the order of characters |
+| SHA-256 | Hash | One-way 256-bit fingerprint, with the compression rounds animated |
 
 ## Technology Stack
 
