@@ -159,13 +159,19 @@ export function AnimationStage({
             exit={{opacity: 0, y: -6}}
             transition={{duration: 0.2}}
           >
-            <Visualizer
-              frame={currentFrame}
-              frameIndex={safeFrameIndex}
-              totalFrames={totalFrames}
-              input={input}
-              params={effectiveParams}
-            />
+            {activeExecution.bypassed ? (
+              <div className="flex h-56 items-center justify-center text-sm text-ctp-subtext0">
+                This step is disabled: its input passes through unchanged.
+              </div>
+            ) : (
+              <Visualizer
+                frame={currentFrame}
+                frameIndex={safeFrameIndex}
+                totalFrames={totalFrames}
+                input={input}
+                params={effectiveParams}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

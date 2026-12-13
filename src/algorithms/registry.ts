@@ -82,24 +82,25 @@ export function executePipeline(
         : step.params;
 
     if (!step.enabled) {
-      const bypassTrace = {
-        frames: [
-          {
-            title: `${algorithm.name} bypassed`,
-            explanation: 'This step is currently disabled; input passes straight through unchanged.',
-            outputSoFar: currentText,
-            state: algorithm.computeTrace(currentText, effectiveParams).frames[0]?.state ?? {},
-          },
-        ],
-        finalOutput: currentText,
-      };
+      // No trace is computed for a disabled step: the stage shows a "bypassed" placeholder.
       executedSteps.push({
         step,
         effectiveParams,
         isInverted: isDecryptMode,
+        bypassed: true,
         algorithm,
         input: currentText,
-        trace: bypassTrace,
+        trace: {
+          frames: [
+            {
+              title: `${algorithm.name} bypassed`,
+              explanation: 'This step is currently disabled; input passes straight through unchanged.',
+              outputSoFar: currentText,
+              state: null,
+            },
+          ],
+          finalOutput: currentText,
+        },
         output: currentText,
       });
       continue;
@@ -110,6 +111,7 @@ export function executePipeline(
       step,
       effectiveParams,
       isInverted: isDecryptMode,
+      bypassed: false,
       algorithm,
       input: currentText,
       trace,

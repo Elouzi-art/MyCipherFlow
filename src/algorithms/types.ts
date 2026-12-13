@@ -66,6 +66,8 @@ export interface ExecutedStep {
   step: RecipeStep;
   effectiveParams: Record<string, any>;
   isInverted: boolean;
+  /** True when the step is disabled: its input passes through unchanged and no trace is computed. */
+  bypassed: boolean;
   algorithm: AlgorithmDefinition;
   input: string;
   trace: AlgorithmTrace;
@@ -83,5 +85,7 @@ export interface PresetRecipe {
   steps: Array<{
     algorithmId: string;
     params?: Record<string, any>;
+    /** Defaults to true when missing (older saved recipes). */
+    enabled?: boolean;
   }>;
 }
