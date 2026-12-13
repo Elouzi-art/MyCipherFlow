@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {ALGORITHM_MAP, executePipeline, PRESET_RECIPES} from './algorithms/registry';
 import type {AlgorithmParams, AnyAlgorithm, ParamValue, PresetRecipe, RecipeStep} from './algorithms/types';
 import {AnimationStage} from './components/AnimationStage';
@@ -10,8 +10,11 @@ import {createId} from './id';
 import {ShareMenu} from './components/ShareMenu';
 import {parseRecipeJson, recipeFromHash, recipeToHash, serializeRecipe, type SharedRecipe} from './recipeShare';
 import {loadStoredRecipes, SAVED_RECIPES_KEY} from './recipeStorage';
-import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
-import type {TourDefinition} from './tour';
+// Tour data is small and needed at startup (?tour=...); the tour UI is loaded on first use.
+import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, type TourDefinition} from './tour/tours';
+
+const TourMenu = lazy(() => import('./tour/TourMenu').then((m) => ({default: m.TourMenu})));
+const TourOverlay = lazy(() => import('./tour/TourOverlay').then((m) => ({default: m.TourOverlay})));
 
 function createStepInstance(algo: AnyAlgorithm, overrideParams?: AlgorithmParams, enabled = true): RecipeStep {
   return {
@@ -67,6 +70,11 @@ export default function App() {
   // Interactive guide: started from the Guide page (?tour=<id>) or from the top bar.
   const [activeTour, setActiveTour] = useState<TourDefinition | null>(() => getTourFromUrl());
   const [tourMenuOpen, setTourMenuOpen] = useState(false);
+  // Mounted once first opened, then kept so its closing animation still plays.
+  const [tourMenuLoaded, setTourMenuLoaded] = useState(false);
+  useEffect(() => {
+    if (tourMenuOpen) setTourMenuLoaded(true);
+  }, [tourMenuOpen]);
 
   useEffect(() => {
     try {
@@ -457,19 +465,23 @@ export default function App() {
         </main>
       </div>
 
-      <TourMenu open={tourMenuOpen} onClose={() => setTourMenuOpen(false)} onSelect={handleStartTour} />
+      <Suspense fallback={null}>
+        {tourMenuLoaded && (
+          <TourMenu open={tourMenuOpen} onClose={() => setTourMenuOpen(false)} onSelect={handleStartTour} />
+        )}
 
-      {activeTour && (
-        <TourOverlay
-          key={activeTour.id}
-          tour={activeTour}
-          onClose={handleCloseTour}
-          onOpenMenu={() => {
-            handleCloseTour();
-            setTourMenuOpen(true);
-          }}
-        />
-      )}
+        {activeTour && (
+          <TourOverlay
+            key={activeTour.id}
+            tour={activeTour}
+            onClose={handleCloseTour}
+            onOpenMenu={() => {
+              handleCloseTour();
+              setTourMenuOpen(true);
+            }}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
