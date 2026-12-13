@@ -208,7 +208,8 @@ export function AnimationStage({
       {/* Step Explanation & Playback Deck */}
       <div className="border-t border-ctp-surface0 bg-ctp-base px-5 py-4">
         <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-          <div className="min-w-0">
+          {/* Announced to screen readers when stepping frame by frame (silent while playing). */}
+          <div className="min-w-0" aria-live={isPlaying ? 'off' : 'polite'} aria-atomic="true">
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-semibold text-ctp-blue tabular-nums">
                 Frame {safeFrameIndex + 1}/{totalFrames}
@@ -240,6 +241,8 @@ export function AnimationStage({
                 type="button"
                 onClick={onResetFrame}
                 aria-label="Reset to first frame"
+                aria-keyshortcuts="Home"
+                title="Reset to first frame (Home)"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ctp-surface0 bg-ctp-base text-ctp-subtext1 hover:bg-ctp-mantle"
               >
                 <RotateCcw className="h-4 w-4" />
@@ -249,6 +252,8 @@ export function AnimationStage({
                 disabled={safeFrameIndex === 0}
                 onClick={onStepBack}
                 aria-label="Step backward"
+                aria-keyshortcuts="ArrowLeft"
+                title="Previous frame (←)"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ctp-surface0 bg-ctp-base text-ctp-subtext1 hover:bg-ctp-mantle disabled:opacity-40"
               >
                 <SkipBack className="h-4 w-4" />
@@ -256,6 +261,8 @@ export function AnimationStage({
               <button
                 type="button"
                 onClick={onTogglePlay}
+                aria-keyshortcuts="Space"
+                title="Play / pause (Space)"
                 className="inline-flex h-9 items-center gap-2 rounded-lg bg-ctp-text px-4 text-xs font-semibold text-ctp-base hover:bg-ctp-subtext1 whitespace-nowrap shrink-0"
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -266,6 +273,8 @@ export function AnimationStage({
                 disabled={safeFrameIndex >= totalFrames - 1}
                 onClick={onStepForward}
                 aria-label="Step forward"
+                aria-keyshortcuts="ArrowRight"
+                title="Next frame (→)"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ctp-surface0 bg-ctp-base text-ctp-subtext1 hover:bg-ctp-mantle disabled:opacity-40"
               >
                 <SkipForward className="h-4 w-4" />
@@ -279,6 +288,8 @@ export function AnimationStage({
                   key={s}
                   type="button"
                   onClick={() => onChangeSpeed(s)}
+                  aria-pressed={speed === s}
+                  aria-label={`Speed ${s}x`}
                   className={`rounded-md px-2.5 py-1 font-mono text-xs font-medium transition-colors tabular-nums ${
                     speed === s ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0 hover:text-ctp-text'
                   }`}
@@ -288,6 +299,13 @@ export function AnimationStage({
               ))}
             </div>
           </div>
+
+          <p className="text-[11px] text-ctp-overlay2">
+            Keyboard: <kbd className="font-mono">Space</kbd> play/pause · <kbd className="font-mono">←</kbd>{' '}
+            <kbd className="font-mono">→</kbd> frame · <kbd className="font-mono">Shift</kbd> +{' '}
+            <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> stage ·{' '}
+            <kbd className="font-mono">Home</kbd> first frame
+          </p>
         </div>
       </div>
     </section>

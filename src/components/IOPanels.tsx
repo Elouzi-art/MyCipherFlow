@@ -1,6 +1,6 @@
 import {ArrowUpFromLine, Check, Copy} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 
 interface InputPanelProps {
   input: string;
@@ -66,6 +66,13 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
 
   const displayedOutput = outputFormat === 'hex' ? toHexString(finalOutput) : finalOutput;
 
+  // Screen readers hear the new output once typing pauses, not on every keystroke.
+  const [announcedOutput, setAnnouncedOutput] = useState(finalOutput);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAnnouncedOutput(finalOutput), 800);
+    return () => window.clearTimeout(timer);
+  }, [finalOutput]);
+
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(displayedOutput);
@@ -96,6 +103,7 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             <button
               type="button"
               onClick={() => setOutputFormat('text')}
+              aria-pressed={outputFormat === 'text'}
               className={`rounded px-2 py-1 text-xs font-medium ${
                 outputFormat === 'text' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
@@ -105,6 +113,7 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             <button
               type="button"
               onClick={() => setOutputFormat('hex')}
+              aria-pressed={outputFormat === 'hex'}
               className={`rounded px-2 py-1 text-xs font-medium ${
                 outputFormat === 'hex' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
@@ -135,6 +144,12 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
           </button>
         </div>
       </div>
+
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcedOutput
+          ? `Output, ${announcedOutput.length} characters: ${announcedOutput.slice(0, 200)}${announcedOutput.length > 200 ? '…' : ''}`
+          : 'Output is empty.'}
+      </p>
 
       <AnimatePresence mode="wait">
         <motion.div

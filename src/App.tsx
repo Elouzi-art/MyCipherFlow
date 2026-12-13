@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {ALGORITHM_MAP, executePipeline, PRESET_RECIPES} from './algorithms/registry';
 import type {AlgorithmParams, AnyAlgorithm, ParamValue, PresetRecipe, RecipeStep} from './algorithms/types';
 import {AnimationStage} from './components/AnimationStage';
@@ -312,6 +312,49 @@ export default function App() {
     clearTourFromUrl();
   }
 
+  function handleStepBack() {
+    setIsPlaying(false);
+    setFrameIndex((f) => Math.max(0, f - 1));
+  }
+
+  function handleStepForward() {
+    setIsPlaying(false);
+    setFrameIndex((f) => Math.min(totalFrames - 1, f + 1));
+  }
+
+  function handleResetFrame() {
+    setIsPlaying(false);
+    setFrameIndex(0);
+  }
+
+  // Keyboard shortcuts. The ref always holds this render's handler, so the
+  // listener is attached once and never reads stale state.
+  const shortcutHandler = useRef<(e: KeyboardEvent) => void>(() => {});
+  shortcutHandler.current = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (activeTour || tourMenuOpen) return;
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    // Typing in a field, or Space/Enter on a focused button, keeps its normal behavior.
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"]')) return;
+    if ((e.key === ' ' || e.key === 'Enter') && target?.closest('button, [role="button"], a')) return;
+
+    if (e.key === ' ') handleTogglePlay();
+    else if (e.key === 'ArrowLeft' && e.shiftKey) handleSelectStep(Math.max(0, safeStepIndex - 1));
+    else if (e.key === 'ArrowRight' && e.shiftKey)
+      handleSelectStep(Math.min(executedSteps.length - 1, safeStepIndex + 1));
+    else if (e.key === 'ArrowLeft') handleStepBack();
+    else if (e.key === 'ArrowRight') handleStepForward();
+    else if (e.key === 'Home') handleResetFrame();
+    else return;
+    e.preventDefault();
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => shortcutHandler.current(e);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   function handleTogglePlay() {
     if (!activeExecution) return;
     if (!isPlaying && frameIndex >= totalFrames - 1 && safeStepIndex >= executedSteps.length - 1) {
@@ -392,18 +435,9 @@ export default function App() {
               setFrameIndex(idx);
             }}
             onTogglePlay={handleTogglePlay}
-            onStepBack={() => {
-              setIsPlaying(false);
-              setFrameIndex((f) => Math.max(0, f - 1));
-            }}
-            onStepForward={() => {
-              setIsPlaying(false);
-              setFrameIndex((f) => Math.min(totalFrames - 1, f + 1));
-            }}
-            onResetFrame={() => {
-              setIsPlaying(false);
-              setFrameIndex(0);
-            }}
+            onStepBack={handleStepBack}
+            onStepForward={handleStepForward}
+            onResetFrame={handleResetFrame}
             onChangeSpeed={setSpeed}
             onSelectStep={handleSelectStep}
           />

@@ -27,6 +27,7 @@ Users can provide input data, configure operations, inspect intermediate states,
 - **Clear errors**: a step that cannot run (invalid Base64, empty key, hash in Decrypt mode...) shows why on its card.
 - **Animated execution trace**: follow each transformation step by step with playback controls.
 - **Application Guide**: standalone guide page with a Notion-style side table of contents.
+- **Keyboard and accessibility**: `Space` play/pause, `←` `→` frame by frame, `Shift` + `←` `→` stage by stage, `Home` first frame; animations follow the system "reduce motion" setting; the output and frame explanations are announced to screen readers.
 - **Light / dark mode**: Catppuccin Latte and Mocha, remembered between visits.
 - **Extensible algorithm structure**: algorithms use shared TypeScript contracts and a registry.
 

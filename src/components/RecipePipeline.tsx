@@ -157,6 +157,7 @@ export function RecipePipeline({
                 <button
                   type="button"
                   onClick={() => onToggleDecryptMode(false)}
+                  aria-pressed={!isDecryptMode}
                   className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     !isDecryptMode ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0 hover:text-ctp-text'
                   }`}
@@ -167,6 +168,7 @@ export function RecipePipeline({
                 <button
                   type="button"
                   onClick={() => onToggleDecryptMode(true)}
+                  aria-pressed={isDecryptMode}
                   className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     isDecryptMode ? 'bg-ctp-peach text-ctp-base shadow-sm' : 'text-ctp-subtext0 hover:text-ctp-text'
                   }`}
