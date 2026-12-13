@@ -13,6 +13,8 @@ import {
 } from './bytes';
 import type {AlgorithmDefinition, AlgorithmTrace, AnimationFrame, VisualizerProps} from './types';
 
+export type XorParams = {key: string; hexOutput: boolean; decode: boolean};
+
 interface XorBitRow {
   inputBit: string;
   keyBit: string;
@@ -92,10 +94,8 @@ function formatOutput(bytes: Uint8Array, decode: boolean, hexOutput: boolean): s
   return utf8DecodeStrict(bytes) ?? bytesToBinaryString(bytes);
 }
 
-function computeXorTrace(input: string, params: Record<string, any>): AlgorithmTrace<XorState> {
-  const key = String(params.key ?? '');
-  const hexOutput = Boolean(params.hexOutput);
-  const decode = Boolean(params.decode);
+function computeXorTrace(input: string, params: XorParams): AlgorithmTrace<XorState> {
+  const {key, hexOutput, decode} = params;
 
   if (key.length === 0) {
     return errorTrace(key, decode, 'The XOR key is empty. Enter at least one character in the key field.');
@@ -197,7 +197,7 @@ function computeXorTrace(input: string, params: Record<string, any>): AlgorithmT
   return {frames, finalOutput};
 }
 
-function XorVisualizer({frame}: VisualizerProps<XorState>) {
+function XorVisualizer({frame}: VisualizerProps<XorState, XorParams>) {
   const {current, completedTokens, activeByteIndex, key, streamLabels, decode, errorMessage} = frame.state;
 
   if (errorMessage) {
@@ -222,10 +222,16 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
         <div className="rounded-lg border border-ctp-surface0 bg-ctp-base p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ctp-subtext0">
             <span>
-              Byte #{current.index} · Input <code className="font-semibold text-ctp-text">{current.inputLabel}</code> (0x{toHex2(current.inputCode)})
+              Byte #{current.index} · Input <code className="font-semibold text-ctp-text">{current.inputLabel}</code>{' '}
+              (0x{toHex2(current.inputCode)})
             </span>
             <span>
-              Key <code className="font-semibold text-ctp-blue">{current.keyChar}</code> (0x{toHex2(current.keyCode)}) → Output <code className="font-semibold text-ctp-green">{current.outDisplay === ' ' ? '␣' : current.outDisplay}</code> (0x{toHex2(current.outCode)})
+              Key <code className="font-semibold text-ctp-blue">{current.keyChar}</code> (0x{toHex2(current.keyCode)}) →
+              Output{' '}
+              <code className="font-semibold text-ctp-green">
+                {current.outDisplay === ' ' ? '␣' : current.outDisplay}
+              </code>{' '}
+              (0x{toHex2(current.outCode)})
             </span>
           </div>
 
@@ -285,9 +291,7 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
 
       {/* Byte stream strip */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-ctp-subtext0">
-          {decode ? 'Decoded character stream' : 'Encoded byte stream'}
-        </span>
+        <span className="text-xs text-ctp-subtext0">{decode ? 'Decoded character stream' : 'Encoded byte stream'}</span>
         <div className="flex flex-wrap gap-1.5">
           {streamLabels.map((label, idx) => {
             const outTok = completedTokens[idx];
@@ -314,7 +318,7 @@ function XorVisualizer({frame}: VisualizerProps<XorState>) {
   );
 }
 
-export const xorAlgorithm: AlgorithmDefinition<XorState> = {
+export const xorAlgorithm: AlgorithmDefinition<XorState, XorParams> = {
   id: 'xor-cipher',
   name: 'XOR Cipher',
   category: 'Bitwise',

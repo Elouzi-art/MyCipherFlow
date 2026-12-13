@@ -4,6 +4,8 @@ import type {AlgorithmDefinition, AlgorithmTrace, AnimationFrame, VisualizerProp
 
 const B64_TABLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+export type Base64Params = {decode: boolean};
+
 interface Base64Block {
   chars: string[];
   bytes8: string[];
@@ -104,8 +106,8 @@ function buildDecodeBlock(b64Chunk: string[]): Base64Block {
   };
 }
 
-function computeBase64Trace(input: string, params: Record<string, any>): AlgorithmTrace<Base64State> {
-  const decode = Boolean(params.decode);
+function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace<Base64State> {
+  const {decode} = params;
 
   if (decode) {
     const cleanedInput = input.replace(/\s+/g, '');
@@ -133,7 +135,10 @@ function computeBase64Trace(input: string, params: Record<string, any>): Algorit
     const cleaned = cleanedInput.slice(0, 12);
     const blocks: Base64Block[] = [];
     for (let i = 0; i < cleaned.length; i += 4) {
-      const chunk = cleaned.slice(i, i + 4).padEnd(4, '=').split('');
+      const chunk = cleaned
+        .slice(i, i + 4)
+        .padEnd(4, '=')
+        .split('');
       blocks.push(buildDecodeBlock(chunk));
     }
 
@@ -262,15 +267,11 @@ function computeBase64Trace(input: string, params: Record<string, any>): Algorit
   return {frames, finalOutput};
 }
 
-function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
+function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
   const {decode, phase, activeBlockIndex, blocks, errorMessage} = frame.state;
 
   if (errorMessage) {
-    return (
-      <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">
-        {errorMessage}
-      </div>
-    );
+    return <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">{errorMessage}</div>;
   }
 
   if (blocks.length === 0) {
@@ -293,7 +294,9 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
           Active chunk {Math.max(0, activeBlockIndex) + 1} of {blocks.length}
         </span>
         <span className="font-mono">
-          {decode ? '4 Base64 chars (4 × 6 bits) → 3 bytes (24 bits)' : '3 bytes (24 bits) → 4 Base64 chars (4 × 6 bits)'}
+          {decode
+            ? '4 Base64 chars (4 × 6 bits) → 3 bytes (24 bits)'
+            : '3 bytes (24 bits) → 4 Base64 chars (4 × 6 bits)'}
         </span>
       </div>
 
@@ -393,9 +396,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
                 }}
                 transition={{duration: 0.22, delay: idx * 0.05}}
                 className={`flex flex-col items-center rounded-lg border p-3 ${
-                  showLookup
-                    ? 'border-ctp-blue/40 bg-ctp-blue/10'
-                    : 'border-ctp-surface0 bg-ctp-base'
+                  showLookup ? 'border-ctp-blue/40 bg-ctp-blue/10' : 'border-ctp-surface0 bg-ctp-base'
                 }`}
               >
                 <span className="font-mono text-xs font-medium text-ctp-subtext1">{group.bits}</span>
@@ -417,7 +418,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
   );
 }
 
-export const base64Algorithm: AlgorithmDefinition<Base64State> = {
+export const base64Algorithm: AlgorithmDefinition<Base64State, Base64Params> = {
   id: 'base64-encode',
   name: 'Base64',
   category: 'Encoding',

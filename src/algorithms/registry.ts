@@ -1,7 +1,7 @@
 import {base64Algorithm} from './base64';
 import {caesarAlgorithm} from './caesar';
 import {reverseAlgorithm} from './reverse';
-import type {AlgorithmDefinition, ExecutedStep, PresetRecipe, RecipeStep} from './types';
+import type {AnyAlgorithm, ExecutedStep, PresetRecipe, RecipeStep} from './types';
 import {xorAlgorithm} from './xor';
 
 /**
@@ -13,14 +13,9 @@ import {xorAlgorithm} from './xor';
  * The Add Operation popup, recipe pipeline, parameter controls, and
  * animation stage will automatically pick it up.
  */
-export const ALGORITHMS: AlgorithmDefinition[] = [
-  caesarAlgorithm,
-  base64Algorithm,
-  xorAlgorithm,
-  reverseAlgorithm,
-];
+export const ALGORITHMS: AnyAlgorithm[] = [caesarAlgorithm, base64Algorithm, xorAlgorithm, reverseAlgorithm];
 
-export const ALGORITHM_MAP: Record<string, AlgorithmDefinition> = Object.fromEntries(
+export const ALGORITHM_MAP: Record<string, AnyAlgorithm> = Object.fromEntries(
   ALGORITHMS.map((algo) => [algo.id, algo]),
 );
 
@@ -76,10 +71,10 @@ export function executePipeline(
     const algorithm = ALGORITHM_MAP[step.algorithmId];
     if (!algorithm) continue;
 
-    const effectiveParams =
-      isDecryptMode && algorithm.invertParams
-        ? algorithm.invertParams(step.params)
-        : step.params;
+    // Merge over the defaults so every algorithm gets all the params its type declares,
+    // even for steps saved before a parameter existed.
+    const params = {...algorithm.defaultParams, ...step.params};
+    const effectiveParams = isDecryptMode && algorithm.invertParams ? algorithm.invertParams(params) : params;
 
     if (!step.enabled) {
       // No trace is computed for a disabled step: the stage shows a "bypassed" placeholder.

@@ -80,8 +80,12 @@ http://localhost:3000
 
 ### 4. Run project checks
 
+The same checks run in CI (`.github/workflows/ci.yml`) on every pull request:
+
 ```bash
 npm run lint
+npm run format:check
+npm test
 npm run build
 ```
 
@@ -141,7 +145,11 @@ Progress reports prepared for academic supervision are maintained separately fro
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start the Vite development server on port 3000 |
-| `npm run lint` | Run TypeScript checks without emitting files |
+| `npm run lint` | Type-check with TypeScript (strict) and lint with ESLint |
+| `npm run typecheck` | Type-check only |
+| `npm test` | Run the Vitest test suite |
+| `npm run format` | Format the code with Prettier |
+| `npm run format:check` | Check formatting without changing files |
 | `npm run build` | Build the production application |
 | `npm run preview` | Preview the production build |
 | `npm run clean` | Remove generated build output and `server.js` |

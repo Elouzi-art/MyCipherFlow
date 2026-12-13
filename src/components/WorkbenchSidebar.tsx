@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {ALGORITHMS, PRESET_RECIPES} from '../algorithms/registry';
-import type {AlgorithmDefinition, PresetRecipe} from '../algorithms/types';
+import type {AnyAlgorithm, PresetRecipe} from '../algorithms/types';
 
 export const DRAG_OP_MIME = 'application/x-cipherflow-op';
 export const DRAG_RECIPE_MIME = 'application/x-cipherflow-recipe';
@@ -20,7 +20,7 @@ interface WorkbenchSidebarProps {
   savedRecipes: PresetRecipe[];
   recipeDropMode: 'replace' | 'add';
   onChangeRecipeDropMode: (mode: 'replace' | 'add') => void;
-  onAddOperation: (algorithm: AlgorithmDefinition) => void;
+  onAddOperation: (algorithm: AnyAlgorithm) => void;
   onLoadPreset: (preset: PresetRecipe) => void;
   onDeleteSavedRecipe: (id: string) => void;
 }
@@ -160,9 +160,7 @@ export function WorkbenchSidebar({
               </div>
 
               {filteredAlgorithms.length === 0 ? (
-                <p className="py-3 text-center text-xs text-ctp-subtext0">
-                  No operations match "{query}".
-                </p>
+                <p className="py-3 text-center text-xs text-ctp-subtext0">No operations match "{query}".</p>
               ) : (
                 <ul className="space-y-1.5">
                   {filteredAlgorithms.map((algo) => (

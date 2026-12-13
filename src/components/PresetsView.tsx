@@ -9,15 +9,7 @@ interface PresetsViewProps {
   onBackToWorkbench: () => void;
 }
 
-function RecipeCard({
-  recipe,
-  onLoad,
-  onDelete,
-}: {
-  recipe: PresetRecipe;
-  onLoad: () => void;
-  onDelete?: () => void;
-}) {
+function RecipeCard({recipe, onLoad, onDelete}: {recipe: PresetRecipe; onLoad: () => void; onDelete?: () => void}) {
   return (
     <div className="flex flex-col justify-between rounded-xl border border-ctp-surface0 bg-ctp-base p-5">
       <div>
@@ -47,9 +39,7 @@ function RecipeCard({
             {recipe.steps.map((s, idx) => (
               <span key={idx} className="inline-flex items-center gap-1.5">
                 <span>{ALGORITHM_MAP[s.algorithmId]?.name ?? s.algorithmId}</span>
-                {idx < recipe.steps.length - 1 && (
-                  <ArrowRight className="h-3 w-3 text-ctp-overlay2" />
-                )}
+                {idx < recipe.steps.length - 1 && <ArrowRight className="h-3 w-3 text-ctp-overlay2" />}
               </span>
             ))}
           </div>
@@ -67,12 +57,7 @@ function RecipeCard({
   );
 }
 
-export function PresetsView({
-  savedRecipes,
-  onLoadPreset,
-  onDeleteSavedRecipe,
-  onBackToWorkbench,
-}: PresetsViewProps) {
+export function PresetsView({savedRecipes, onLoadPreset, onDeleteSavedRecipe, onBackToWorkbench}: PresetsViewProps) {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-ctp-surface0 pb-4">
@@ -100,7 +85,8 @@ export function PresetsView({
 
         {savedRecipes.length === 0 ? (
           <div className="rounded-xl border border-dashed border-ctp-surface0 bg-ctp-base p-6 text-center text-xs text-ctp-subtext0">
-            No custom recipes saved yet. Chain operations in the Workbench and click <span className="font-semibold text-ctp-subtext1">Save as Recipe</span> to store them here.
+            No custom recipes saved yet. Chain operations in the Workbench and click{' '}
+            <span className="font-semibold text-ctp-subtext1">Save as Recipe</span> to store them here.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -125,11 +111,7 @@ export function PresetsView({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {PRESET_RECIPES.map((preset) => (
-            <RecipeCard
-              key={preset.id}
-              recipe={preset}
-              onLoad={() => onLoadPreset(preset)}
-            />
+            <RecipeCard key={preset.id} recipe={preset} onLoad={() => onLoadPreset(preset)} />
           ))}
         </div>
       </section>
