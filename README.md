@@ -99,6 +99,80 @@ npm run format:check
 npm test
 npm run build
 ```
+## Updating Your Local Repository
+
+To keep your local copy up to date with the latest project improvements, follow the workflow below.
+
+### 1. Check your current state
+
+Before updating, make sure you are on the correct branch and that your local changes are safe.
+
+```bash
+git status
+git branch --show-current
+```
+
+Commit or stash your unfinished work before proceeding.
+
+### 2. Fetch the latest changes
+
+If you are working from a fork, make sure the original repository is configured as `upstream`.
+
+```bash
+git remote -v
+git fetch upstream
+```
+
+### 3. Update your local main branch
+
+```bash
+git switch main
+git pull --ff-only upstream main
+```
+
+The `--ff-only` option prevents Git from creating an unexpected merge commit.
+
+### 4. Update your working branch
+
+If you are working on a feature branch, integrate the latest stable `main` changes:
+
+```bash
+git switch your-feature-branch
+git merge main
+```
+
+Resolve any conflicts carefully, then run the project checks.
+
+### 5. Verify the application
+
+Before continuing development, make sure the updated project remains stable:
+
+```bash
+npm install
+npm run lint
+npm run format:check
+npm test
+npm run build
+```
+
+Start the application locally to verify that the main features still work:
+
+```bash
+npm run dev
+```
+
+### Important: Keep a Stable Local Version
+
+- Always fetch and review upstream changes before integrating them.
+- Never work directly on `main`; use dedicated feature branches.
+- Do not merge unverified changes into your stable local branch.
+- Keep unfinished work committed or safely stashed before updating.
+- If an update introduces regressions, return to the last known stable commit rather than continuing development on a broken state.
+- Run all project checks after every update.
+- Do not force-push or reset branches containing work you want to preserve.
+
+**Recommended practice:** Keep `main` synchronized with the latest verified upstream version and perform development on separate feature branches. This ensures that your local environment remains recoverable and that new contributions do not compromise a working version.
+
 
 ## How to Use
 
