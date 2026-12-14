@@ -1,28 +1,21 @@
-import {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {ALGORITHM_MAP, executePipeline, PRESET_RECIPES} from './algorithms/registry';
-import type {AlgorithmParams, AnyAlgorithm, ParamValue, PresetRecipe, RecipeStep} from './algorithms/types';
+import type {AlgorithmDefinition, PresetRecipe, RecipeStep} from './algorithms/types';
 import {AnimationStage} from './components/AnimationStage';
 import {InputPanel, OutputPanel} from './components/IOPanels';
 import {RecipePipeline} from './components/RecipePipeline';
 import {TopBar} from './components/TopBar';
 import {WorkbenchSidebar} from './components/WorkbenchSidebar';
-import {useI18n} from './i18n';
-import {algorithmText} from './i18n/algorithms';
-import {createId} from './id';
-import {ShareMenu} from './components/ShareMenu';
-import {parseRecipeJson, recipeFromHash, recipeToHash, serializeRecipe, type SharedRecipe} from './recipeShare';
-import {loadStoredRecipes, SAVED_RECIPES_KEY} from './recipeStorage';
-// Tour data is small and needed at startup (?tour=...); the tour UI is loaded on first use.
-import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, type TourDefinition} from './tour/tours';
+import {clearTourFromUrl, getTourFromUrl, TOUR_MAP, TourMenu, TourOverlay} from './tour';
+import type {TourDefinition} from './tour';
 
-const TourMenu = lazy(() => import('./tour/TourMenu').then((m) => ({default: m.TourMenu})));
-const TourOverlay = lazy(() => import('./tour/TourOverlay').then((m) => ({default: m.TourOverlay})));
+const SAVED_RECIPES_KEY = 'cipherflow_saved_recipes_v1';
 
-function createStepInstance(algo: AnyAlgorithm, overrideParams?: AlgorithmParams, enabled = true): RecipeStep {
+function createStepInstance(algo: AlgorithmDefinition, overrideParams?: Record<string, any>): RecipeStep {
   return {
-    instanceId: `${algo.id}-${createId()}`,
+    instanceId: `${algo.id}-${Math.random().toString(36).slice(2, 8)}`,
     algorithmId: algo.id,
-    enabled,
+    enabled: true,
     params: {
       ...algo.defaultParams,
       ...(overrideParams ?? {}),
@@ -30,39 +23,33 @@ function createStepInstance(algo: AnyAlgorithm, overrideParams?: AlgorithmParams
   };
 }
 
-function stepsFromPreset(preset: Pick<PresetRecipe, 'steps'>): RecipeStep[] {
-  return preset.steps
+function getInitialRecipe(): RecipeStep[] {
+  const defaultPreset = PRESET_RECIPES[0];
+  return defaultPreset.steps
     .map((s) => {
       const algo = ALGORITHM_MAP[s.algorithmId];
-      return algo ? createStepInstance(algo, s.params, s.enabled ?? true) : null;
+      return algo ? createStepInstance(algo, s.params) : null;
     })
     .filter((s): s is RecipeStep => s !== null);
 }
 
-function downloadFile(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-function clampInsertIndex(insertIndex: number | undefined, length: number): number {
-  return insertIndex === undefined || insertIndex < 0 || insertIndex > length ? length : insertIndex;
+function loadStoredRecipes(): PresetRecipe[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_RECIPES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export default function App() {
-  const {lang, t, tp} = useI18n();
   const [recipeDropMode, setRecipeDropMode] = useState<'replace' | 'add'>('replace');
 
-  // A shared link (app.html#recipe=...) replaces the default recipe on load.
-  const [sharedAtLoad] = useState(() => recipeFromHash(window.location.hash));
-  const [input, setInput] = useState(() => sharedAtLoad?.input ?? PRESET_RECIPES[0].sampleInput);
-  const [recipeSteps, setRecipeSteps] = useState<RecipeStep[]>(() =>
-    stepsFromPreset(sharedAtLoad ?? PRESET_RECIPES[0]),
-  );
-  const [isDecryptMode, setIsDecryptMode] = useState(() => sharedAtLoad?.mode === 'decrypt');
+  const [input, setInput] = useState(PRESET_RECIPES[0].sampleInput);
+  const [recipeSteps, setRecipeSteps] = useState<RecipeStep[]>(() => getInitialRecipe());
+  const [isDecryptMode, setIsDecryptMode] = useState(false);
   const [savedRecipes, setSavedRecipes] = useState<PresetRecipe[]>(() => loadStoredRecipes());
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
@@ -73,11 +60,6 @@ export default function App() {
   // Interactive guide: started from the Guide page (?tour=<id>) or from the top bar.
   const [activeTour, setActiveTour] = useState<TourDefinition | null>(() => getTourFromUrl());
   const [tourMenuOpen, setTourMenuOpen] = useState(false);
-  // Mounted once first opened, then kept so its closing animation still plays.
-  const [tourMenuLoaded, setTourMenuLoaded] = useState(false);
-  useEffect(() => {
-    if (tourMenuOpen) setTourMenuLoaded(true);
-  }, [tourMenuOpen]);
 
   useEffect(() => {
     try {
@@ -87,30 +69,13 @@ export default function App() {
     }
   }, [savedRecipes]);
 
-  // Remove "#recipe=..." once loaded so later edits are not confused with the shared version,
-  // and load a link pasted into this tab's address bar.
-  useEffect(() => {
-    function clearRecipeHash() {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-    if (sharedAtLoad) clearRecipeHash();
-
-    function onHashChange() {
-      const shared = recipeFromHash(window.location.hash);
-      if (!shared) return;
-      applySharedRecipe(shared);
-      clearRecipeHash();
-    }
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [sharedAtLoad]);
-
   const {executedSteps, finalOutput} = useMemo(
     () => executePipeline(input, recipeSteps, isDecryptMode),
     [input, recipeSteps, isDecryptMode],
   );
 
-  const safeStepIndex = executedSteps.length === 0 ? 0 : Math.min(activeStepIndex, executedSteps.length - 1);
+  const safeStepIndex =
+    executedSteps.length === 0 ? 0 : Math.min(activeStepIndex, executedSteps.length - 1);
   const activeExecution = executedSteps[safeStepIndex] ?? null;
   const totalFrames = activeExecution?.trace.frames.length ?? 0;
 
@@ -123,41 +88,47 @@ export default function App() {
   useEffect(() => {
     if (!isPlaying || !activeExecution) return;
 
-    // One timeout per frame: each tick reads the current frame/step from this render,
-    // so no state setter is called from inside another setter's updater.
-    const timer = window.setTimeout(
-      () => {
-        if (frameIndex < totalFrames - 1) {
-          setFrameIndex(frameIndex + 1);
-        } else if (safeStepIndex < executedSteps.length - 1) {
-          setActiveStepIndex(safeStepIndex + 1);
-          setFrameIndex(0);
-        } else {
-          setIsPlaying(false);
+    const intervalMs = Math.round(900 / speed);
+    const timer = window.setInterval(() => {
+      setFrameIndex((prev) => {
+        if (prev < totalFrames - 1) {
+          return prev + 1;
         }
-      },
-      Math.round(900 / speed),
-    );
+        if (safeStepIndex < executedSteps.length - 1) {
+          setActiveStepIndex(safeStepIndex + 1);
+          return 0;
+        }
+        setIsPlaying(false);
+        return prev;
+      });
+    }, intervalMs);
 
-    return () => window.clearTimeout(timer);
-  }, [isPlaying, speed, frameIndex, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, speed, totalFrames, safeStepIndex, executedSteps.length, activeExecution]);
 
-  function handleAddOperation(algo: AnyAlgorithm, insertIndex?: number) {
+  function handleAddOperation(algo: AlgorithmDefinition, insertIndex?: number) {
     const newStep = createStepInstance(algo);
-    const target = clampInsertIndex(insertIndex, recipeSteps.length);
     setRecipeSteps((prev) => {
       const next = [...prev];
-      next.splice(Math.min(target, next.length), 0, newStep);
+      const target =
+        insertIndex === undefined || insertIndex < 0 || insertIndex > next.length
+          ? next.length
+          : insertIndex;
+      next.splice(target, 0, newStep);
+      setActiveStepIndex(isDecryptMode ? 0 : target);
       return next;
     });
-    setActiveStepIndex(isDecryptMode ? 0 : target);
     setFrameIndex(0);
     setIsPlaying(false);
   }
 
-  function handleUpdateParam(instanceId: string, key: string, value: ParamValue) {
+  function handleUpdateParam(instanceId: string, key: string, value: any) {
     setRecipeSteps((prev) =>
-      prev.map((step) => (step.instanceId === instanceId ? {...step, params: {...step.params, [key]: value}} : step)),
+      prev.map((step) =>
+        step.instanceId === instanceId
+          ? {...step, params: {...step.params, [key]: value}}
+          : step,
+      ),
     );
     setFrameIndex(0);
     setIsPlaying(false);
@@ -165,7 +136,9 @@ export default function App() {
 
   function handleToggleStep(instanceId: string) {
     setRecipeSteps((prev) =>
-      prev.map((step) => (step.instanceId === instanceId ? {...step, enabled: !step.enabled} : step)),
+      prev.map((step) =>
+        step.instanceId === instanceId ? {...step, enabled: !step.enabled} : step,
+      ),
     );
     setFrameIndex(0);
     setIsPlaying(false);
@@ -226,9 +199,11 @@ export default function App() {
 
   function handleSaveRecipe(name: string, description: string) {
     const newRecipe: PresetRecipe = {
-      id: `custom-${createId()}`,
+      id: `custom-${Date.now().toString(36)}`,
       name,
-      description: description || tp('recipe.customDescription', recipeSteps.length),
+      description:
+        description ||
+        `Custom chain of ${recipeSteps.length} ${recipeSteps.length === 1 ? 'operation' : 'operations'}.`,
       sampleInput: input,
       mode: isDecryptMode ? 'decrypt' : 'forward',
       isCustom: true,
@@ -236,7 +211,6 @@ export default function App() {
       steps: recipeSteps.map((s) => ({
         algorithmId: s.algorithmId,
         params: {...s.params},
-        enabled: s.enabled,
       })),
     };
     setSavedRecipes((prev) => [newRecipe, ...prev]);
@@ -252,42 +226,25 @@ export default function App() {
     setIsPlaying(false);
   }
 
-  function currentSharedRecipe(): SharedRecipe {
-    return {
-      input,
-      mode: isDecryptMode ? 'decrypt' : 'forward',
-      steps: recipeSteps.map((s) => ({algorithmId: s.algorithmId, params: {...s.params}, enabled: s.enabled})),
-    };
-  }
-
-  function applySharedRecipe(shared: SharedRecipe) {
-    setInput(shared.input);
-    setRecipeSteps(stepsFromPreset(shared));
-    setIsDecryptMode(shared.mode === 'decrypt');
-    setActiveStepIndex(0);
-    setFrameIndex(0);
-    setIsPlaying(false);
-  }
-
-  function handleImportRecipe(text: string): string | null {
-    const shared = parseRecipeJson(text);
-    if (!shared) return t('share.errNotRecipe');
-    if (stepsFromPreset(shared).length === 0) return t('share.errNoOps');
-    applySharedRecipe(shared);
-    return null;
-  }
-
   function handleLoadPreset(preset: PresetRecipe, insertIndex?: number) {
-    const steps = stepsFromPreset(preset);
+    const steps = preset.steps
+      .map((s) => {
+        const algo = ALGORITHM_MAP[s.algorithmId];
+        return algo ? createStepInstance(algo, s.params) : null;
+      })
+      .filter((s): s is RecipeStep => s !== null);
 
     if (recipeDropMode === 'add') {
-      const target = clampInsertIndex(insertIndex, recipeSteps.length);
       setRecipeSteps((prev) => {
         const next = [...prev];
-        next.splice(Math.min(target, next.length), 0, ...steps);
+        const target =
+          insertIndex === undefined || insertIndex < 0 || insertIndex > next.length
+            ? next.length
+            : insertIndex;
+        next.splice(target, 0, ...steps);
+        setActiveStepIndex(isDecryptMode ? 0 : target);
         return next;
       });
-      setActiveStepIndex(isDecryptMode ? 0 : target);
     } else {
       setInput(preset.sampleInput);
       setRecipeSteps(steps);
@@ -320,49 +277,6 @@ export default function App() {
     setActiveTour(null);
     clearTourFromUrl();
   }
-
-  function handleStepBack() {
-    setIsPlaying(false);
-    setFrameIndex((f) => Math.max(0, f - 1));
-  }
-
-  function handleStepForward() {
-    setIsPlaying(false);
-    setFrameIndex((f) => Math.min(totalFrames - 1, f + 1));
-  }
-
-  function handleResetFrame() {
-    setIsPlaying(false);
-    setFrameIndex(0);
-  }
-
-  // Keyboard shortcuts. The ref always holds this render's handler, so the
-  // listener is attached once and never reads stale state.
-  const shortcutHandler = useRef<(e: KeyboardEvent) => void>(() => {});
-  shortcutHandler.current = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (activeTour || tourMenuOpen) return;
-    const target = e.target instanceof HTMLElement ? e.target : null;
-    // Typing in a field, or Space/Enter on a focused button, keeps its normal behavior.
-    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"]')) return;
-    if ((e.key === ' ' || e.key === 'Enter') && target?.closest('button, [role="button"], a')) return;
-
-    if (e.key === ' ') handleTogglePlay();
-    else if (e.key === 'ArrowLeft' && e.shiftKey) handleSelectStep(Math.max(0, safeStepIndex - 1));
-    else if (e.key === 'ArrowRight' && e.shiftKey)
-      handleSelectStep(Math.min(executedSteps.length - 1, safeStepIndex + 1));
-    else if (e.key === 'ArrowLeft') handleStepBack();
-    else if (e.key === 'ArrowRight') handleStepForward();
-    else if (e.key === 'Home') handleResetFrame();
-    else return;
-    e.preventDefault();
-  };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => shortcutHandler.current(e);
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
 
   function handleTogglePlay() {
     if (!activeExecution) return;
@@ -419,16 +333,6 @@ export default function App() {
             onRemoveStep={handleRemoveStep}
             onClearRecipe={handleClearRecipe}
             onSaveRecipe={handleSaveRecipe}
-            shareMenu={
-              <ShareMenu
-                canShare={recipeSteps.length > 0}
-                getShareUrl={() =>
-                  `${window.location.origin}${window.location.pathname}${recipeToHash(currentSharedRecipe())}`
-                }
-                onExport={() => downloadFile('cipherflow-recipe.json', serializeRecipe(currentSharedRecipe()))}
-                onImport={handleImportRecipe}
-              />
-            }
           />
 
           {/* 3. Animation Stage Under Recipe */}
@@ -444,9 +348,18 @@ export default function App() {
               setFrameIndex(idx);
             }}
             onTogglePlay={handleTogglePlay}
-            onStepBack={handleStepBack}
-            onStepForward={handleStepForward}
-            onResetFrame={handleResetFrame}
+            onStepBack={() => {
+              setIsPlaying(false);
+              setFrameIndex((f) => Math.max(0, f - 1));
+            }}
+            onStepForward={() => {
+              setIsPlaying(false);
+              setFrameIndex((f) => Math.min(totalFrames - 1, f + 1));
+            }}
+            onResetFrame={() => {
+              setIsPlaying(false);
+              setFrameIndex(0);
+            }}
             onChangeSpeed={setSpeed}
             onSelectStep={handleSelectStep}
           />
@@ -455,7 +368,7 @@ export default function App() {
           <OutputPanel
             finalOutput={finalOutput}
             stageOutput={activeExecution ? activeExecution.output : null}
-            stageName={activeExecution ? algorithmText(activeExecution.algorithm, lang).name : null}
+            stageName={activeExecution ? activeExecution.algorithm.name : null}
             isDecryptMode={isDecryptMode}
             onUseAsInput={(val) => {
               setInput(val);
@@ -466,23 +379,23 @@ export default function App() {
         </main>
       </div>
 
-      <Suspense fallback={null}>
-        {tourMenuLoaded && (
-          <TourMenu open={tourMenuOpen} onClose={() => setTourMenuOpen(false)} onSelect={handleStartTour} />
-        )}
+      <TourMenu
+        open={tourMenuOpen}
+        onClose={() => setTourMenuOpen(false)}
+        onSelect={handleStartTour}
+      />
 
-        {activeTour && (
-          <TourOverlay
-            key={activeTour.id}
-            tour={activeTour}
-            onClose={handleCloseTour}
-            onOpenMenu={() => {
-              handleCloseTour();
-              setTourMenuOpen(true);
-            }}
-          />
-        )}
-      </Suspense>
+      {activeTour && (
+        <TourOverlay
+          key={activeTour.id}
+          tour={activeTour}
+          onClose={handleCloseTour}
+          onOpenMenu={() => {
+            handleCloseTour();
+            setTourMenuOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }

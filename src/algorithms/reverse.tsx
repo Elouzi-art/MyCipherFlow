@@ -1,8 +1,6 @@
 import {motion} from 'motion/react';
 import type {AlgorithmDefinition, AnimationFrame, VisualizerProps} from './types';
 
-export type ReverseParams = {swapCase: boolean};
-
 interface ReverseToken {
   id: string;
   char: string;
@@ -23,8 +21,8 @@ function toggleCase(ch: string): string {
   return ch;
 }
 
-function computeReverseTrace(input: string, params: ReverseParams) {
-  const {swapCase} = params;
+function computeReverseTrace(input: string, params: Record<string, any>) {
+  const swapCase = Boolean(params.swapCase);
   const fullOutput = input
     .split('')
     .reverse()
@@ -111,7 +109,7 @@ function computeReverseTrace(input: string, params: ReverseParams) {
   return {frames, finalOutput: fullOutput};
 }
 
-function ReverseVisualizer({frame}: VisualizerProps<ReverseState, ReverseParams>) {
+function ReverseVisualizer({frame}: VisualizerProps<ReverseState>) {
   const {tokens, leftIndex, rightIndex, phase} = frame.state;
 
   if (tokens.length === 0) {
@@ -148,7 +146,9 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState, ReverseParams>
               >
                 {token.char === ' ' ? '␣' : token.char}
               </div>
-              <span className="font-mono text-[11px] text-ctp-subtext0 tabular-nums">[{currentIndex}]</span>
+              <span className="font-mono text-[11px] text-ctp-subtext0 tabular-nums">
+                [{currentIndex}]
+              </span>
               <span className="h-4 text-[11px] font-medium text-ctp-blue">
                 {isLeft ? 'Left' : isRight ? 'Right' : ''}
               </span>
@@ -166,7 +166,7 @@ function ReverseVisualizer({frame}: VisualizerProps<ReverseState, ReverseParams>
   );
 }
 
-export const reverseAlgorithm: AlgorithmDefinition<ReverseState, ReverseParams> = {
+export const reverseAlgorithm: AlgorithmDefinition<ReverseState> = {
   id: 'reverse-text',
   name: 'Reverse Text',
   category: 'Text',

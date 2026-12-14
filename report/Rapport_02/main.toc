@@ -1,0 +1,7 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{CipherFlow : Tableau de Bord Anime de Transformation de Donnees}{2}{chapter*.2}%
+\contentsline {section}{Ameliorations apportees au premier draft et taches accomplies ce matin}{2}{section*.3}%
+\contentsline {section}{Presentation du projet et environnement technique}{3}{section*.4}%
+\contentsline {section}{Architecture du workbench et pipeline d'operations}{4}{section*.5}%
+\contentsline {section}{Systeme d'extension des operations}{5}{section*.6}%
+\contentsline {section}{Direction du projet et prochaines etapes}{6}{section*.7}%

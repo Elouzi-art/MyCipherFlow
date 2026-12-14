@@ -1,15 +1,9 @@
 import type {ComponentType} from 'react';
 
-export type AlgorithmCategory = 'Cipher' | 'Encoding' | 'Bitwise' | 'Text' | 'Hash';
+export type AlgorithmCategory = 'Cipher' | 'Encoding' | 'Bitwise' | 'Text';
 
-/** A value an operation parameter can hold (number input, text input or checkbox). */
-export type ParamValue = string | number | boolean;
-
-/** Parameters of one operation, e.g. `{shift: 3, decode: false}` for Caesar. */
-export type AlgorithmParams = Record<string, ParamValue>;
-
-export interface ParamField<TParams extends AlgorithmParams = AlgorithmParams> {
-  key: keyof TParams & string;
+export interface ParamField {
+  key: string;
   label: string;
   type: 'number' | 'text' | 'boolean';
   min?: number;
@@ -33,19 +27,17 @@ export interface AnimationFrame<TState = unknown> {
 export interface AlgorithmTrace<TState = unknown> {
   frames: AnimationFrame<TState>[];
   finalOutput: string;
-  /** Set when the step cannot run (invalid input, empty key...). Shown on the step card and the stage. */
-  error?: string;
 }
 
-export interface VisualizerProps<TState = unknown, TParams extends AlgorithmParams = AlgorithmParams> {
+export interface VisualizerProps<TState = any> {
   frame: AnimationFrame<TState>;
   frameIndex: number;
   totalFrames: number;
   input: string;
-  params: TParams;
+  params: Record<string, any>;
 }
 
-export interface AlgorithmDefinition<TState = unknown, TParams extends AlgorithmParams = AlgorithmParams> {
+export interface AlgorithmDefinition<TState = any> {
   id: string;
   name: string;
   category: AlgorithmCategory;
@@ -53,45 +45,31 @@ export interface AlgorithmDefinition<TState = unknown, TParams extends Algorithm
   /** Short pattern tag explaining what animation technique this module demonstrates */
   animationPattern: string;
   complexity: string;
-  paramSchema: ParamField<TParams>[];
-  defaultParams: TParams;
+  paramSchema: ParamField[];
+  defaultParams: Record<string, any>;
   /** Pure function: takes input text + params and returns step-by-step frames + final output */
-  computeTrace: (input: string, params: TParams) => AlgorithmTrace<TState>;
+  computeTrace: (input: string, params: Record<string, any>) => AlgorithmTrace<TState>;
   /** Optional function returning inverted params when running a recipe in Decrypt mode */
-  invertParams?: (params: TParams) => TParams;
-  /** One-way operation (e.g. a hash): it fails with an explanation in Decrypt mode. */
-  irreversible?: boolean;
+  invertParams?: (params: Record<string, any>) => Record<string, any>;
   /** React component rendering a single frame using motion/react */
-  Visualizer: ComponentType<VisualizerProps<TState, TParams>>;
+  Visualizer: ComponentType<VisualizerProps<TState>>;
 }
-
-/**
- * An algorithm of any state/params type, as stored in the registry.
- * The registry always calls an algorithm with params merged over its own
- * `defaultParams`, so each algorithm receives the params type it declares.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyAlgorithm = AlgorithmDefinition<any, any>;
 
 export interface RecipeStep {
   instanceId: string;
   algorithmId: string;
   enabled: boolean;
-  params: AlgorithmParams;
+  params: Record<string, any>;
 }
 
 export interface ExecutedStep {
   step: RecipeStep;
-  effectiveParams: AlgorithmParams;
+  effectiveParams: Record<string, any>;
   isInverted: boolean;
-  /** True when the step is disabled: its input passes through unchanged and no trace is computed. */
-  bypassed: boolean;
-  algorithm: AnyAlgorithm;
+  algorithm: AlgorithmDefinition;
   input: string;
   trace: AlgorithmTrace;
   output: string;
-  /** Error message of this step, if it could not run. */
-  error?: string;
 }
 
 export interface PresetRecipe {
@@ -104,8 +82,6 @@ export interface PresetRecipe {
   createdAt?: string;
   steps: Array<{
     algorithmId: string;
-    params?: AlgorithmParams;
-    /** Defaults to true when missing (older saved recipes). */
-    enabled?: boolean;
+    params?: Record<string, any>;
   }>;
 }

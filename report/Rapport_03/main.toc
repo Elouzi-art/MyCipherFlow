@@ -1,0 +1,25 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Résumé}{i}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}Contexte et objectifs}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Présentation de CipherFlow}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problématique et objectifs}{1}{section.1.2}%
+\contentsline {chapter}{\numberline {2}Intégration du Guide}{2}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Emplacement et accès}{2}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Organisation React}{2}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Navigation}{2}{section.2.3}%
+\contentsline {chapter}{\numberline {3}Contenu pédagogique}{4}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{4}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Getting started}{4}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Building a pipeline}{5}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Available algorithms}{5}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Understanding animations}{6}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Managing recipes et FAQ}{6}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Mise en page responsive}{8}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Bootstrap 5}{8}{section.4.1}%
+\contentsline {section}{\numberline {4.2}CSS dédié et adaptation mobile}{8}{section.4.2}%
+\contentsline {chapter}{\numberline {5}Validation et perspectives}{10}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Éléments vérifiables}{10}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Vérifications à effectuer}{10}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Limites et améliorations}{10}{section.5.3}%
+\contentsline {chapter}{\numberline {6}Conclusion}{11}{chapter.6}%
+\contentsline {chapter}{Références}{12}{chapter*.14}%

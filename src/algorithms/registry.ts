@@ -1,15 +1,7 @@
-import {atbashAlgorithm} from './atbash';
 import {base64Algorithm} from './base64';
-import {binaryAlgorithm} from './binary';
 import {caesarAlgorithm} from './caesar';
-import {errorTrace} from './errors';
-import {hexAlgorithm} from './hex';
 import {reverseAlgorithm} from './reverse';
-import {rot13Algorithm} from './rot13';
-import {sha256Algorithm} from './sha256';
-import type {AlgorithmTrace, AnyAlgorithm, ExecutedStep, PresetRecipe, RecipeStep} from './types';
-import {urlAlgorithm} from './url';
-import {vigenereAlgorithm} from './vigenere';
+import type {AlgorithmDefinition, ExecutedStep, PresetRecipe, RecipeStep} from './types';
 import {xorAlgorithm} from './xor';
 
 /**
@@ -21,24 +13,14 @@ import {xorAlgorithm} from './xor';
  * The Add Operation popup, recipe pipeline, parameter controls, and
  * animation stage will automatically pick it up.
  */
-export const ALGORITHMS: AnyAlgorithm[] = [
-  // Ciphers
+export const ALGORITHMS: AlgorithmDefinition[] = [
   caesarAlgorithm,
-  rot13Algorithm,
-  vigenereAlgorithm,
-  atbashAlgorithm,
-  // Encodings
   base64Algorithm,
-  hexAlgorithm,
-  binaryAlgorithm,
-  urlAlgorithm,
-  // Bitwise, text, hash
   xorAlgorithm,
   reverseAlgorithm,
-  sha256Algorithm,
 ];
 
-export const ALGORITHM_MAP: Record<string, AnyAlgorithm> = Object.fromEntries(
+export const ALGORITHM_MAP: Record<string, AlgorithmDefinition> = Object.fromEntries(
   ALGORITHMS.map((algo) => [algo.id, algo]),
 );
 
@@ -94,53 +76,44 @@ export function executePipeline(
     const algorithm = ALGORITHM_MAP[step.algorithmId];
     if (!algorithm) continue;
 
-    // Merge over the defaults so every algorithm gets all the params its type declares,
-    // even for steps saved before a parameter existed.
-    const params = {...algorithm.defaultParams, ...step.params};
-    const effectiveParams = isDecryptMode && algorithm.invertParams ? algorithm.invertParams(params) : params;
+    const effectiveParams =
+      isDecryptMode && algorithm.invertParams
+        ? algorithm.invertParams(step.params)
+        : step.params;
 
     if (!step.enabled) {
-      // No trace is computed for a disabled step: the stage shows a "bypassed" placeholder.
+      const bypassTrace = {
+        frames: [
+          {
+            title: `${algorithm.name} bypassed`,
+            explanation: 'This step is currently disabled; input passes straight through unchanged.',
+            outputSoFar: currentText,
+            state: algorithm.computeTrace(currentText, effectiveParams).frames[0]?.state ?? {},
+          },
+        ],
+        finalOutput: currentText,
+      };
       executedSteps.push({
         step,
         effectiveParams,
         isInverted: isDecryptMode,
-        bypassed: true,
         algorithm,
         input: currentText,
-        trace: {
-          frames: [
-            {
-              title: `${algorithm.name} bypassed`,
-              explanation: 'This step is currently disabled; input passes straight through unchanged.',
-              outputSoFar: currentText,
-              state: null,
-            },
-          ],
-          finalOutput: currentText,
-        },
+        trace: bypassTrace,
         output: currentText,
       });
       continue;
     }
 
-    const trace: AlgorithmTrace =
-      isDecryptMode && algorithm.irreversible
-        ? errorTrace(
-            algorithm.name,
-            `${algorithm.name} is a one-way operation: its output cannot be turned back into the input. Remove or disable this step to decrypt.`,
-          )
-        : algorithm.computeTrace(currentText, effectiveParams);
+    const trace = algorithm.computeTrace(currentText, effectiveParams);
     executedSteps.push({
       step,
       effectiveParams,
       isInverted: isDecryptMode,
-      bypassed: false,
       algorithm,
       input: currentText,
       trace,
       output: trace.finalOutput,
-      error: trace.error,
     });
     currentText = trace.finalOutput;
   }

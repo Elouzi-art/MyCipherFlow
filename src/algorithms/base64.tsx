@@ -1,19 +1,13 @@
 import {motion} from 'motion/react';
-import {byteLabel, bytesToBinaryString, utf8DecodeStrict, utf8Encode} from './bytes';
 import type {AlgorithmDefinition, AlgorithmTrace, AnimationFrame, VisualizerProps} from './types';
 
 const B64_TABLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-export type Base64Params = {decode: boolean};
 
 interface Base64Block {
   chars: string[];
   bytes8: string[];
   groups6: Array<{bits: string; index: number | null; b64Char: string}>;
-  /** Encode: the 4 Base64 chars. Decode: labels of the decoded bytes. */
   encoded: string;
-  /** Decode only: the raw decoded bytes of this block. */
-  bytes?: number[];
 }
 
 interface Base64State {
@@ -24,28 +18,32 @@ interface Base64State {
   errorMessage?: string;
 }
 
-function encodeBase64Safe(bytes: Uint8Array): string {
-  return btoa(bytesToBinaryString(bytes));
+function encodeBase64Safe(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  return btoa(bin);
 }
 
-function decodeBase64Safe(cleaned: string): {ok: true; text: string} | {ok: false; error: string} {
+function decodeBase64Safe(str: string): {ok: true; text: string} | {ok: false; error: string} {
   try {
+    const cleaned = str.trim();
     if (!cleaned) return {ok: true, text: ''};
     const bin = atob(cleaned);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) {
       bytes[i] = bin.charCodeAt(i);
     }
-    // Valid UTF-8 becomes text; other bytes (e.g. XOR output) are kept one char per byte.
-    return {ok: true, text: utf8DecodeStrict(bytes) ?? bin};
+    return {ok: true, text: new TextDecoder().decode(bytes)};
   } catch {
     return {ok: false, error: 'Input is not valid Base64 text.'};
   }
 }
 
-/** Builds one encode block from up to 3 UTF-8 bytes. */
-function buildEncodeBlock(chunk: Uint8Array): Base64Block {
-  const bytes8 = Array.from(chunk, (b) => b.toString(2).padStart(8, '0'));
+function buildEncodeBlock(chunk: string[]): Base64Block {
+  const bytes8 = chunk.map((ch) => ch.charCodeAt(0).toString(2).padStart(8, '0'));
   const combined = bytes8.join('');
   const paddedLength = Math.ceil(combined.length / 6) * 6;
   const paddedBits = combined.padEnd(paddedLength, '0');
@@ -62,7 +60,7 @@ function buildEncodeBlock(chunk: Uint8Array): Base64Block {
   }
 
   return {
-    chars: Array.from(chunk, byteLabel),
+    chars: chunk,
     bytes8,
     groups6,
     encoded: groups6.map((g) => g.b64Char).join(''),
@@ -90,28 +88,26 @@ function buildDecodeBlock(b64Chunk: string[]): Base64Block {
 
   const byteCount = Math.floor(validBits.length / 8);
   const bytes8: string[] = [];
-  const bytes: number[] = [];
+  const chars: string[] = [];
   for (let i = 0; i < byteCount; i++) {
     const b8 = validBits.slice(i * 8, i * 8 + 8);
     bytes8.push(b8);
-    bytes.push(parseInt(b8, 2));
+    chars.push(String.fromCharCode(parseInt(b8, 2)));
   }
 
   return {
-    chars: bytes.map(byteLabel),
+    chars,
     bytes8,
     groups6,
-    encoded: bytes.map(byteLabel).join(' '),
-    bytes,
+    encoded: chars.join(''),
   };
 }
 
-function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace<Base64State> {
-  const {decode} = params;
+function computeBase64Trace(input: string, params: Record<string, any>): AlgorithmTrace<Base64State> {
+  const decode = Boolean(params.decode);
 
   if (decode) {
-    const cleanedInput = input.replace(/\s+/g, '');
-    const decodedResult = decodeBase64Safe(cleanedInput);
+    const decodedResult = decodeBase64Safe(input);
     if (decodedResult.ok === false) {
       return {
         frames: [
@@ -129,17 +125,13 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
           },
         ],
         finalOutput: '',
-        error: decodedResult.error,
       };
     }
 
-    const cleaned = cleanedInput.slice(0, 12);
+    const cleaned = input.trim().slice(0, 12);
     const blocks: Base64Block[] = [];
     for (let i = 0; i < cleaned.length; i += 4) {
-      const chunk = cleaned
-        .slice(i, i + 4)
-        .padEnd(4, '=')
-        .split('');
+      const chunk = cleaned.slice(i, i + 4).padEnd(4, '=').split('');
       blocks.push(buildDecodeBlock(chunk));
     }
 
@@ -148,7 +140,7 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
         frames: [
           {
             title: 'Waiting for Base64 input',
-            explanation: 'Enter Base64 text to decode 6-bit symbols back into 8-bit bytes.',
+            explanation: 'Enter Base64 text to decode 6-bit symbols back into 8-bit ASCII bytes.',
             outputSoFar: '',
             state: {decode: true, phase: 'init', activeBlockIndex: -1, blocks: []},
           },
@@ -167,7 +159,6 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
     ];
 
     let running = '';
-    const streamDecoder = new TextDecoder();
     blocks.forEach((block, idx) => {
       frames.push({
         title: `Block ${idx + 1}: Look up 6-bit values`,
@@ -176,9 +167,9 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
         state: {decode: true, phase: 'regroup', activeBlockIndex: idx, blocks},
       });
 
-      running += streamDecoder.decode(Uint8Array.from(block.bytes ?? []), {stream: true});
+      running += block.encoded;
       frames.push({
-        title: `Block ${idx + 1}: Reassemble 8-bit bytes (${block.encoded})`,
+        title: `Block ${idx + 1}: Reassemble 8-bit ASCII "${block.encoded}"`,
         explanation: `Combined 6-bit chunks into 8-bit bytes: ${block.bytes8.join(' ')}.`,
         outputSoFar: running,
         state: {decode: true, phase: 'lookup', activeBlockIndex: idx, blocks},
@@ -196,14 +187,12 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
   }
 
   // Encode mode
-  const inputBytes = utf8Encode(input);
-  const finalOutput = inputBytes.length > 0 ? encodeBase64Safe(inputBytes) : '';
-  const previewBytes = inputBytes.slice(0, 9);
-  const preview = new TextDecoder().decode(previewBytes);
+  const finalOutput = input.length > 0 ? encodeBase64Safe(input) : '';
+  const preview = input.slice(0, 9);
 
   const blocks: Base64Block[] = [];
-  for (let i = 0; i < previewBytes.length; i += 3) {
-    blocks.push(buildEncodeBlock(previewBytes.slice(i, i + 3)));
+  for (let i = 0; i < preview.length; i += 3) {
+    blocks.push(buildEncodeBlock(preview.slice(i, i + 3).split('')));
   }
 
   if (blocks.length === 0) {
@@ -211,7 +200,7 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
       frames: [
         {
           title: 'Waiting for input bytes',
-          explanation: 'Enter text to see its 8-bit UTF-8 bytes regrouped into 6-bit Base64 symbols.',
+          explanation: 'Enter text to see 8-bit ASCII bytes regrouped into 6-bit Base64 symbols.',
           outputSoFar: '',
           state: {decode: false, phase: 'init', activeBlockIndex: -1, blocks: []},
         },
@@ -223,7 +212,7 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
   const frames: AnimationFrame<Base64State>[] = [
     {
       title: 'Split input into 3-byte chunks',
-      explanation: `Grouped the UTF-8 bytes of "${preview}" into ${blocks.length} block(s) of up to 24 bits each.`,
+      explanation: `Grouped "${preview}" into ${blocks.length} block(s) of up to 24 bits each.`,
       outputSoFar: '',
       state: {decode: false, phase: 'init', activeBlockIndex: 0, blocks},
     },
@@ -232,8 +221,8 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
   let running = '';
   blocks.forEach((block, idx) => {
     frames.push({
-      title: `Block ${idx + 1}: Read bytes ${block.chars.join(' ')}`,
-      explanation: `The text is converted to UTF-8 bytes (ASCII letters take 1 byte, accented letters and symbols 2–4): ${block.bytes8.join(' ')}.`,
+      title: `Block ${idx + 1}: Convert "${block.chars.join('')}" to 8-bit ASCII`,
+      explanation: `Each character becomes an 8-bit byte: ${block.bytes8.join(' ')}.`,
       outputSoFar: running,
       state: {decode: false, phase: 'bytes', activeBlockIndex: idx, blocks},
     });
@@ -268,11 +257,15 @@ function computeBase64Trace(input: string, params: Base64Params): AlgorithmTrace
   return {frames, finalOutput};
 }
 
-function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
+function Base64Visualizer({frame}: VisualizerProps<Base64State>) {
   const {decode, phase, activeBlockIndex, blocks, errorMessage} = frame.state;
 
   if (errorMessage) {
-    return <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">{errorMessage}</div>;
+    return (
+      <div className="flex h-56 items-center justify-center text-sm font-medium text-ctp-red">
+        {errorMessage}
+      </div>
+    );
   }
 
   if (blocks.length === 0) {
@@ -295,15 +288,13 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
           Active chunk {Math.max(0, activeBlockIndex) + 1} of {blocks.length}
         </span>
         <span className="font-mono">
-          {decode
-            ? '4 Base64 chars (4 × 6 bits) → 3 bytes (24 bits)'
-            : '3 bytes (24 bits) → 4 Base64 chars (4 × 6 bits)'}
+          {decode ? '4 Base64 chars (4 × 6 bits) → 3 ASCII bytes (24 bits)' : '3 bytes (24 bits) → 4 Base64 chars (4 × 6 bits)'}
         </span>
       </div>
 
       {decode ? (
         <>
-          {/* Decode: 4x 6-bit Base64 symbols on top -> 3x 8-bit bytes below */}
+          {/* Decode: 4x 6-bit Base64 symbols on top -> 3x 8-bit ASCII bytes below */}
           <div className="grid grid-cols-4 gap-3">
             {block.groups6.map((group, idx) => (
               <div
@@ -338,10 +329,10 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
                 >
                   <div className="flex items-baseline justify-between">
                     <span className="font-mono text-base font-semibold text-ctp-text">
-                      {ch ? (ch.length > 1 ? ch : `'${ch}'`) : 'Empty'}
+                      {ch ? (ch === ' ' ? '␣' : `'${ch}'`) : 'Empty'}
                     </span>
                     <span className="font-mono text-[11px] text-ctp-subtext0">
-                      {ch && bits ? `Byte ${parseInt(bits, 2)}` : 'Pad'}
+                      {ch ? `ASCII ${ch.charCodeAt(0)}` : 'Pad'}
                     </span>
                   </div>
                   <div className="mt-2 rounded bg-ctp-base px-2 py-1 text-center font-mono text-xs text-ctp-text">
@@ -354,7 +345,7 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
         </>
       ) : (
         <>
-          {/* Encode: 3x 8-bit bytes -> 4x 6-bit Base64 symbols */}
+          {/* Encode: 3x 8-bit ASCII bytes -> 4x 6-bit Base64 symbols */}
           <div className="grid grid-cols-3 gap-3">
             {[0, 1, 2].map((slotIdx) => {
               const ch = block.chars[slotIdx];
@@ -368,10 +359,10 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
                 >
                   <div className="flex items-baseline justify-between">
                     <span className="font-mono text-base font-semibold text-ctp-text">
-                      {ch ? (ch.length > 1 ? ch : `'${ch}'`) : 'Empty'}
+                      {ch ? (ch === ' ' ? '␣' : `'${ch}'`) : 'Empty'}
                     </span>
                     <span className="font-mono text-[11px] text-ctp-overlay2">
-                      {ch && bits ? `Byte ${parseInt(bits, 2)}` : 'Pad'}
+                      {ch ? `ASCII ${ch.charCodeAt(0)}` : 'Pad'}
                     </span>
                   </div>
                   <motion.div
@@ -397,7 +388,9 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
                 }}
                 transition={{duration: 0.22, delay: idx * 0.05}}
                 className={`flex flex-col items-center rounded-lg border p-3 ${
-                  showLookup ? 'border-ctp-blue/40 bg-ctp-blue/10' : 'border-ctp-surface0 bg-ctp-base'
+                  showLookup
+                    ? 'border-ctp-blue/40 bg-ctp-blue/10'
+                    : 'border-ctp-surface0 bg-ctp-base'
                 }`}
               >
                 <span className="font-mono text-xs font-medium text-ctp-subtext1">{group.bits}</span>
@@ -419,11 +412,11 @@ function Base64Visualizer({frame}: VisualizerProps<Base64State, Base64Params>) {
   );
 }
 
-export const base64Algorithm: AlgorithmDefinition<Base64State, Base64Params> = {
+export const base64Algorithm: AlgorithmDefinition<Base64State> = {
   id: 'base64-encode',
   name: 'Base64',
   category: 'Encoding',
-  summary: 'Converts between 8-bit bytes (UTF-8 text) and 6-bit Base64 alphabet symbols.',
+  summary: 'Converts between 8-bit ASCII bytes and 6-bit Base64 alphabet symbols.',
   animationPattern: 'Multi-Phase Bit Regrouping',
   complexity: 'O(n)',
   paramSchema: [

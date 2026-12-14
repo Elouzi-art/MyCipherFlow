@@ -1,0 +1,41 @@
+name: Build Rapport 03 PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "report/Rapport_03/main.tex"
+      - "report/Rapport_03/images/**"
+      - ".github/workflows/build-report-03.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-extra texlive-lang-french texlive-fonts-recommended
+      - name: Compile report
+        working-directory: report/Rapport_03
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          cp main.pdf Rapport_03.pdf
+      - name: Commit generated PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add report/Rapport_03/Rapport_03.pdf
+          if git diff --cached --quiet; then
+            echo "PDF is already up to date."
+            exit 0
+          fi
+          git commit -m "Build Rapport 03 PDF"
+          git push

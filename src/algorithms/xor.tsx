@@ -1,19 +1,5 @@
 import {motion} from 'motion/react';
-import {
-  binaryStringToBytes,
-  byteLabel,
-  bytesToBinaryString,
-  bytesToHex,
-  isBinaryString,
-  isPrintableByte,
-  parseHex,
-  toHex2,
-  utf8DecodeStrict,
-  utf8Encode,
-} from './bytes';
 import type {AlgorithmDefinition, AlgorithmTrace, AnimationFrame, VisualizerProps} from './types';
-
-export type XorParams = {key: string; hexOutput: boolean; decode: boolean};
 
 interface XorBitRow {
   inputBit: string;
@@ -39,90 +25,53 @@ interface XorState {
   current: XorByteSnapshot | null;
   completedTokens: string[];
   streamLabels: string[];
-  errorMessage?: string;
 }
-
-const PREVIEW_BYTES = 10;
 
 function toBits8(num: number): string[] {
   return num.toString(2).padStart(8, '0').split('');
 }
 
-function errorTrace(key: string, decode: boolean, message: string): AlgorithmTrace<XorState> {
-  return {
-    frames: [
-      {
-        title: 'XOR cannot run',
-        explanation: message,
-        outputSoFar: '',
-        state: {
-          activeByteIndex: -1,
-          key,
-          decode,
-          current: null,
-          completedTokens: [],
-          streamLabels: [],
-          errorMessage: message,
-        },
-      },
-    ],
-    finalOutput: '',
-    error: message,
-  };
+function toHex2(num: number): string {
+  return num.toString(16).toUpperCase().padStart(2, '0');
 }
 
-/**
- * Reads the input as bytes.
- * - Encrypt: the input is text, converted to UTF-8 bytes.
- * - Decrypt + hex: the input is hex ("A2 0F ...").
- * - Decrypt + text: the input is the raw byte string produced by text-mode encryption
- *   (one char per byte); text with chars above 0xFF is read as UTF-8.
- */
-function readInputBytes(input: string, decode: boolean, hexOutput: boolean): Uint8Array | null {
-  if (!decode) return utf8Encode(input);
-  if (hexOutput) return input.trim() ? parseHex(input) : new Uint8Array();
-  return isBinaryString(input) ? binaryStringToBytes(input) : utf8Encode(input);
-}
-
-/**
- * Formats XORed bytes as the step output.
- * - Encrypt + hex: "A2 0F ..."
- * - Encrypt + text: raw byte string (lossless, may contain non-printable chars).
- * - Decrypt: UTF-8 text when the bytes are valid UTF-8, else the raw byte string.
- */
-function formatOutput(bytes: Uint8Array, decode: boolean, hexOutput: boolean): string {
-  if (!decode) return hexOutput ? bytesToHex(bytes) : bytesToBinaryString(bytes);
-  return utf8DecodeStrict(bytes) ?? bytesToBinaryString(bytes);
-}
-
-function computeXorTrace(input: string, params: XorParams): AlgorithmTrace<XorState> {
-  const {key, hexOutput, decode} = params;
-
-  if (key.length === 0) {
-    return errorTrace(key, decode, 'The XOR key is empty. Enter at least one character in the key field.');
+function parseInputBytes(input: string, decode: boolean, hexOutput: boolean): Array<{code: number; label: string}> {
+  if (decode && hexOutput) {
+    const tokens = input.trim().split(/\s+/).filter(Boolean);
+    const allHex = tokens.length > 0 && tokens.every((t) => /^[0-9a-fA-F]{1,2}$/.test(t));
+    if (allHex) {
+      return tokens.map((t) => ({
+        code: parseInt(t, 16),
+        label: t.toUpperCase().padStart(2, '0'),
+      }));
+    }
   }
+  return input.split('').map((ch) => ({
+    code: ch.charCodeAt(0),
+    label: ch === ' ' ? '␣' : ch,
+  }));
+}
 
-  const inputBytes = readInputBytes(input, decode, hexOutput);
-  if (inputBytes === null) {
-    return errorTrace(
-      key,
-      decode,
-      'Input is not valid hex. Decrypting with "Hex Byte Format" expects bytes like "0A 2F 3C".',
-    );
-  }
+function computeXorTrace(input: string, params: Record<string, any>): AlgorithmTrace<XorState> {
+  const key = String(params.key || 'K');
+  const hexOutput = Boolean(params.hexOutput);
+  const decode = Boolean(params.decode);
 
-  const keyBytes = utf8Encode(key);
-  const outBytes = inputBytes.map((b, i) => b ^ keyBytes[i % keyBytes.length]);
-  const finalOutput = formatOutput(outBytes, decode, hexOutput);
-  const showHex = !decode && hexOutput;
+  const inputBytes = parseInputBytes(input, decode, hexOutput);
+  const fullOutCodes = inputBytes.map((item, idx) => item.code ^ key.charCodeAt(idx % key.length));
 
-  const previewCount = Math.min(inputBytes.length, PREVIEW_BYTES);
-  const streamLabels = Array.from(inputBytes.slice(0, previewCount), byteLabel);
+  const finalOutput =
+    !decode && hexOutput
+      ? fullOutCodes.map((c) => toHex2(c)).join(' ')
+      : fullOutCodes.map((c) => String.fromCharCode(c)).join('');
+
+  const previewBytes = inputBytes.slice(0, 10);
+  const streamLabels = previewBytes.map((b) => b.label);
 
   const frames: AnimationFrame<XorState>[] = [
     {
       title: `Initialize XOR ${decode ? 'decryption' : 'encryption'} with key "${key}"`,
-      explanation: `${decode ? 'The input' : 'The UTF-8 bytes of the input'} will be XORed against the repeating bytes of key "${key}" bit-by-bit (1 ^ 0 = 1, 1 ^ 1 = 0).`,
+      explanation: `Each byte will be XORed against repeating key "${key}" bit-by-bit (1 ^ 0 = 1, 1 ^ 1 = 0).`,
       outputSoFar: '',
       state: {
         activeByteIndex: -1,
@@ -137,56 +86,54 @@ function computeXorTrace(input: string, params: XorParams): AlgorithmTrace<XorSt
 
   const completedTokens: string[] = [];
 
-  for (let idx = 0; idx < previewCount; idx++) {
-    const inCode = inputBytes[idx];
-    const keyCode = keyBytes[idx % keyBytes.length];
-    const outCode = outBytes[idx];
-    const outDisplay = showHex ? toHex2(outCode) : byteLabel(outCode);
+  previewBytes.forEach((item, idx) => {
+    const keyChar = key[idx % key.length];
+    const keyCode = keyChar.charCodeAt(0);
+    const outCode = item.code ^ keyCode;
+    const outDisplay = !decode && hexOutput ? toHex2(outCode) : String.fromCharCode(outCode);
 
-    const inBits = toBits8(inCode);
+    const inBits = toBits8(item.code);
     const keyBits = toBits8(keyCode);
     const outBits = toBits8(outCode);
+
+    const bits: XorBitRow[] = inBits.map((b, bitIdx) => ({
+      inputBit: b,
+      keyBit: keyBits[bitIdx],
+      outBit: outBits[bitIdx],
+    }));
 
     completedTokens.push(outDisplay);
 
     frames.push({
-      title: `XOR byte #${idx} (${byteLabel(inCode)} ^ ${byteLabel(keyCode)})`,
-      explanation: `0x${toHex2(inCode)} (${inBits.join('')}) XOR 0x${toHex2(keyCode)} (${keyBits.join('')}) = 0x${toHex2(outCode)} (${outBits.join('')}).`,
-      outputSoFar: showHex
-        ? bytesToHex(outBytes.slice(0, idx + 1))
-        : new TextDecoder().decode(outBytes.slice(0, idx + 1)),
+      title: `XOR byte #${idx} (${item.label} ^ '${keyChar}')`,
+      explanation: `0x${toHex2(item.code)} (${inBits.join('')}) XOR 0x${toHex2(keyCode)} (${keyBits.join('')}) = 0x${toHex2(outCode)} (${outBits.join('')}).`,
+      outputSoFar: !decode && hexOutput ? completedTokens.join(' ') : completedTokens.join(''),
       state: {
         activeByteIndex: idx,
         key,
         decode,
         current: {
           index: idx,
-          inputLabel: byteLabel(inCode),
-          inputCode: inCode,
-          keyChar: byteLabel(keyCode),
+          inputLabel: item.label,
+          inputCode: item.code,
+          keyChar,
           keyCode,
           outCode,
           outDisplay,
-          bits: inBits.map((b, bitIdx) => ({inputBit: b, keyBit: keyBits[bitIdx], outBit: outBits[bitIdx]})),
+          bits,
         },
         completedTokens: [...completedTokens],
         streamLabels,
       },
     });
-  }
-
-  const nonPrintable = !decode && !hexOutput ? outBytes.filter((b) => !isPrintableByte(b)).length : 0;
-  const warning =
-    nonPrintable > 0
-      ? ` Warning: ${nonPrintable} output byte(s) are not printable characters; enable "Hex Byte Format" to read them.`
-      : '';
+  });
 
   frames.push({
     title: `Bitwise XOR ${decode ? 'decryption' : 'encryption'} complete`,
-    explanation: `Processed ${inputBytes.length} bytes with key "${key}".${warning}`,
+    explanation: `Processed ${inputBytes.length} bytes with key "${key}".`,
     outputSoFar: finalOutput,
     state: {
-      activeByteIndex: previewCount,
+      activeByteIndex: previewBytes.length,
       key,
       decode,
       current: frames[frames.length - 1]?.state.current ?? null,
@@ -198,16 +145,8 @@ function computeXorTrace(input: string, params: XorParams): AlgorithmTrace<XorSt
   return {frames, finalOutput};
 }
 
-function XorVisualizer({frame}: VisualizerProps<XorState, XorParams>) {
-  const {current, completedTokens, activeByteIndex, key, streamLabels, decode, errorMessage} = frame.state;
-
-  if (errorMessage) {
-    return (
-      <div className="flex h-56 items-center justify-center px-6 text-center text-sm font-medium text-ctp-red">
-        {errorMessage}
-      </div>
-    );
-  }
+function XorVisualizer({frame}: VisualizerProps<XorState>) {
+  const {current, completedTokens, activeByteIndex, key, streamLabels, decode} = frame.state;
 
   if (streamLabels.length === 0) {
     return (
@@ -223,16 +162,10 @@ function XorVisualizer({frame}: VisualizerProps<XorState, XorParams>) {
         <div className="rounded-lg border border-ctp-surface0 bg-ctp-base p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ctp-subtext0">
             <span>
-              Byte #{current.index} · Input <code className="font-semibold text-ctp-text">{current.inputLabel}</code>{' '}
-              (0x{toHex2(current.inputCode)})
+              Byte #{current.index} · Input <code className="font-semibold text-ctp-text">{current.inputLabel}</code> (0x{toHex2(current.inputCode)})
             </span>
             <span>
-              Key <code className="font-semibold text-ctp-blue">{current.keyChar}</code> (0x{toHex2(current.keyCode)}) →
-              Output{' '}
-              <code className="font-semibold text-ctp-green">
-                {current.outDisplay === ' ' ? '␣' : current.outDisplay}
-              </code>{' '}
-              (0x{toHex2(current.outCode)})
+              Key <code className="font-semibold text-ctp-blue">'{current.keyChar}'</code> (0x{toHex2(current.keyCode)}) → Output <code className="font-semibold text-ctp-green">{current.outDisplay === ' ' ? '␣' : current.outDisplay}</code> (0x{toHex2(current.outCode)})
             </span>
           </div>
 
@@ -292,7 +225,9 @@ function XorVisualizer({frame}: VisualizerProps<XorState, XorParams>) {
 
       {/* Byte stream strip */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-ctp-subtext0">{decode ? 'Decoded character stream' : 'Encoded byte stream'}</span>
+        <span className="text-xs text-ctp-subtext0">
+          {decode ? 'Decoded character stream' : 'Encoded byte stream'}
+        </span>
         <div className="flex flex-wrap gap-1.5">
           {streamLabels.map((label, idx) => {
             const outTok = completedTokens[idx];
@@ -319,7 +254,7 @@ function XorVisualizer({frame}: VisualizerProps<XorState, XorParams>) {
   );
 }
 
-export const xorAlgorithm: AlgorithmDefinition<XorState, XorParams> = {
+export const xorAlgorithm: AlgorithmDefinition<XorState> = {
   id: 'xor-cipher',
   name: 'XOR Cipher',
   category: 'Bitwise',
@@ -340,7 +275,7 @@ export const xorAlgorithm: AlgorithmDefinition<XorState, XorParams> = {
     },
     {
       key: 'decode',
-      label: 'Decrypt',
+      label: 'Decrypt (Hex → Text)',
       type: 'boolean',
     },
   ],

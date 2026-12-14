@@ -1,7 +1,6 @@
 import {ArrowUpFromLine, Check, Copy} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
-import {useEffect, useState} from 'react';
-import {useI18n} from '../i18n';
+import {useState} from 'react';
 
 interface InputPanelProps {
   input: string;
@@ -11,14 +10,13 @@ interface InputPanelProps {
 const SAMPLE_INPUTS = ['HELLO LAB', 'Packet42', 'CipherFlow'];
 
 export function InputPanel({input, onChangeInput}: InputPanelProps) {
-  const {t} = useI18n();
   return (
     <section data-tour="input" className="flex flex-col rounded-xl border border-ctp-surface0 bg-ctp-base p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="font-display text-sm font-semibold text-ctp-text">{t('input.title')}</h2>
+          <h2 className="font-display text-sm font-semibold text-ctp-text">Input</h2>
           <span className="font-mono text-xs text-ctp-subtext0 tabular-nums">
-            {t('input.stats', {chars: input.length, bytes: new TextEncoder().encode(input).length})}
+            {input.length} chars · {new TextEncoder().encode(input).length} bytes
           </span>
         </div>
 
@@ -40,8 +38,8 @@ export function InputPanel({input, onChangeInput}: InputPanelProps) {
         value={input}
         onChange={(e) => onChangeInput(e.target.value)}
         rows={2}
-        placeholder={t('input.placeholder')}
-        aria-label={t('input.aria')}
+        placeholder="Type text to send through the animated recipe..."
+        aria-label="Pipeline input text"
         className="w-full resize-none rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3 font-mono text-sm text-ctp-text placeholder:text-ctp-overlay2 focus:border-ctp-blue focus:bg-ctp-base focus:outline-none"
       />
     </section>
@@ -62,19 +60,17 @@ function toHexString(text: string): string {
     .join(' ');
 }
 
-export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode, onUseAsInput}: OutputPanelProps) {
-  const {t} = useI18n();
+export function OutputPanel({
+  finalOutput,
+  stageOutput,
+  stageName,
+  isDecryptMode,
+  onUseAsInput,
+}: OutputPanelProps) {
   const [outputFormat, setOutputFormat] = useState<'text' | 'hex'>('text');
   const [copied, setCopied] = useState(false);
 
   const displayedOutput = outputFormat === 'hex' ? toHexString(finalOutput) : finalOutput;
-
-  // Screen readers hear the new output once typing pauses, not on every keystroke.
-  const [announcedOutput, setAnnouncedOutput] = useState(finalOutput);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setAnnouncedOutput(finalOutput), 800);
-    return () => window.clearTimeout(timer);
-  }, [finalOutput]);
 
   async function handleCopy() {
     try {
@@ -91,12 +87,12 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-2.5">
           <h2 className="font-display text-sm font-semibold text-ctp-text">
-            {isDecryptMode ? t('output.decrypted') : t('output.title')}
+            Output {isDecryptMode ? '(Decrypted)' : ''}
           </h2>
           <span className="font-mono text-xs text-ctp-subtext0 tabular-nums">
-            {t('output.chars', {count: finalOutput.length})}
+            {finalOutput.length} chars
             {stageName && stageOutput !== null && stageOutput !== finalOutput
-              ? t('output.activeStage', {name: stageName, value: stageOutput})
+              ? ` · Active stage (${stageName}): ${stageOutput}`
               : ''}
           </span>
         </div>
@@ -106,22 +102,20 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             <button
               type="button"
               onClick={() => setOutputFormat('text')}
-              aria-pressed={outputFormat === 'text'}
               className={`rounded px-2 py-1 text-xs font-medium ${
                 outputFormat === 'text' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
             >
-              {t('output.text')}
+              Text
             </button>
             <button
               type="button"
               onClick={() => setOutputFormat('hex')}
-              aria-pressed={outputFormat === 'hex'}
               className={`rounded px-2 py-1 text-xs font-medium ${
                 outputFormat === 'hex' ? 'bg-ctp-base text-ctp-text shadow-sm' : 'text-ctp-subtext0'
               }`}
             >
-              {t('output.hex')}
+              Hex
             </button>
           </div>
 
@@ -130,11 +124,11 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             disabled={!finalOutput}
             onClick={() => onUseAsInput(finalOutput)}
             data-tour="send-to-input"
-            title={t('output.sendToInputTitle')}
+            title="Send output back to Input to test round-trip decryption"
             className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle disabled:opacity-40 whitespace-nowrap shrink-0"
           >
             <ArrowUpFromLine className="h-3.5 w-3.5" />
-            <span>{t('output.sendToInput')}</span>
+            <span>Send to Input</span>
           </button>
 
           <button
@@ -143,19 +137,10 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             className="inline-flex items-center gap-1.5 rounded-md border border-ctp-surface0 bg-ctp-base px-2.5 py-1 text-xs font-medium text-ctp-subtext1 hover:bg-ctp-mantle whitespace-nowrap shrink-0"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-ctp-green" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copied ? t('output.copied') : t('output.copy')}</span>
+            <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </div>
-
-      <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {announcedOutput
-          ? t('output.announce', {
-              count: announcedOutput.length,
-              text: `${announcedOutput.slice(0, 200)}${announcedOutput.length > 200 ? '…' : ''}`,
-            })
-          : t('output.empty')}
-      </p>
 
       <AnimatePresence mode="wait">
         <motion.div
@@ -168,7 +153,7 @@ export function OutputPanel({finalOutput, stageOutput, stageName, isDecryptMode,
             readOnly
             value={displayedOutput}
             rows={2}
-            aria-label={t('output.aria')}
+            aria-label="Pipeline output text"
             className="w-full resize-none rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3 font-mono text-sm text-ctp-text focus:outline-none"
           />
         </motion.div>

@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {ArrowRight, BookOpen, CheckCircle2, ChevronDown, Compass, Layers3, Play, Workflow} from 'lucide-react';
+import {ArrowRight, BookOpen, CheckCircle2, ChevronDown, Code2, Compass, Film, Layers3, Play, Workflow} from 'lucide-react';
 import {TOUR_QUERY_PARAM, TourMenu} from '../../tour';
 import './guide.css';
 
@@ -14,17 +14,7 @@ const sections: {id: SectionId; number: string; label: string}[] = [
   {id: 'recipes', number: '06', label: 'Recipes'},
 ];
 
-function GuideCard({
-  number,
-  title,
-  description,
-  children,
-}: {
-  number: string;
-  title: string;
-  description: string;
-  children?: React.ReactNode;
-}) {
+function GuideCard({number, title, description, children}: {number: string; title: string; description: string; children?: React.ReactNode}) {
   return (
     <section className="guide-card" id={number}>
       <div className="guide-card-heading">
@@ -107,16 +97,11 @@ export function GuidePage() {
       <div className="guide-container">
         <header className="guide-page-header">
           <div>
-            <div className="guide-eyebrow">
-              DOCUMENTATION <span>•</span> USER GUIDE
-            </div>
+            <div className="guide-eyebrow">DOCUMENTATION <span>•</span> USER GUIDE</div>
             <h1>Application Guide</h1>
             <p>Learn how to build transformation pipelines, explore algorithms and understand every execution step.</p>
           </div>
-          <div className="guide-header-meta">
-            <BookOpen size={17} />
-            <span>6 chapters</span>
-          </div>
+          <div className="guide-header-meta"><BookOpen size={17} /><span>6 chapters</span></div>
         </header>
 
         <div className="guide-content">
@@ -125,8 +110,7 @@ export function GuidePage() {
               <span className="guide-eyebrow">WELCOME TO CIPHERFLOW</span>
               <h2>Make every transformation visible.</h2>
               <p>
-                CipherFlow is an educational workbench for chaining text transformations and cryptographic operations.
-                Instead of showing only the final result, it lets you inspect how each operation changes your data.
+                CipherFlow is an educational workbench for chaining text transformations and cryptographic operations. Instead of showing only the final result, it lets you inspect how each operation changes your data.
               </p>
               <div className="guide-welcome-actions">
                 <button type="button" onClick={() => navigateTo('getting-started')} className="guide-primary-button">
@@ -140,27 +124,10 @@ export function GuidePage() {
             </div>
             <div className="guide-preview" aria-label="Illustration of a transformation pipeline">
               <div className="guide-preview-label">EXAMPLE PIPELINE</div>
-              <div className="guide-preview-node">
-                <span>01</span>
-                <div>
-                  <strong>Caesar Cipher</strong>
-                  <small>Shift +3</small>
-                </div>
-                <CheckCircle2 size={16} />
-              </div>
+              <div className="guide-preview-node"><span>01</span><div><strong>Caesar Cipher</strong><small>Shift +3</small></div><CheckCircle2 size={16} /></div>
               <div className="guide-preview-connector"></div>
-              <div className="guide-preview-node">
-                <span>02</span>
-                <div>
-                  <strong>Base64</strong>
-                  <small>Encode</small>
-                </div>
-                <CheckCircle2 size={16} />
-              </div>
-              <div className="guide-preview-output">
-                <span>OUTPUT</span>
-                <code>S0hPT1IgT0RF</code>
-              </div>
+              <div className="guide-preview-node"><span>02</span><div><strong>Base64</strong><small>Encode</small></div><CheckCircle2 size={16} /></div>
+              <div className="guide-preview-output"><span>OUTPUT</span><code>S0hPT1IgT0RF</code></div>
             </div>
           </section>
 
@@ -171,62 +138,26 @@ export function GuidePage() {
           </div>
           <GuideCard number="A" title="Your first transformation" description="A simple workflow from input to output.">
             <div className="guide-steps">
-              <Step number="1" title="Enter your input">
-                Type or paste text in the Input panel. The character and byte counters help you inspect the data size.
-              </Step>
-              <Step number="2" title="Add an operation">
-                Drag an operation from the retractable <b>Operations</b> sidebar onto the pipeline, or click <b>+</b> to
-                append it.
-              </Step>
-              <Step number="3" title="Configure the operation">
-                Adjust its parameters directly in the operation card. The pipeline updates as you change them.
-              </Step>
-              <Step number="4" title="Inspect the result">
-                Use the Animation Stage to follow the transformation, then review the final output panel.
-              </Step>
+              <Step number="1" title="Enter your input">Type or paste text in the Input panel. The character and byte counters help you inspect the data size.</Step>
+              <Step number="2" title="Add an operation">Drag an operation from the retractable <b>Operations</b> sidebar onto the pipeline, or click <b>+</b> to append it.</Step>
+              <Step number="3" title="Configure the operation">Adjust its parameters directly in the operation card. The pipeline updates as you change them.</Step>
+              <Step number="4" title="Inspect the result">Use the Animation Stage to follow the transformation, then review the final output panel.</Step>
             </div>
           </GuideCard>
 
           <div className="guide-section-intro" id="guide-pipeline">
             <span className="guide-section-kicker">02 / COMPOSITION</span>
             <h2>Building a pipeline</h2>
-            <p>
-              A recipe is an ordered sequence of operations. CipherFlow executes enabled operations from left to right.
-            </p>
+            <p>A recipe is an ordered sequence of operations. CipherFlow executes enabled operations from left to right.</p>
           </div>
-          <GuideCard
-            number="B"
-            title="Working with operation cards"
-            description="Control the order and behavior of each step."
-          >
+          <GuideCard number="B" title="Working with operation cards" description="Control the order and behavior of each step.">
             <div className="guide-feature-grid">
-              <div>
-                <Workflow />
-                <strong>Drag &amp; drop operations</strong>
-                <p>
-                  Drag an algorithm from the sidebar onto the pipeline or between existing cards to insert it there.
-                </p>
-              </div>
-              <div>
-                <ChevronDown />
-                <strong>Reorder steps</strong>
-                <p>Drag operation cards directly to change their position, or use the arrow controls.</p>
-              </div>
-              <div>
-                <CheckCircle2 />
-                <strong>Enable or disable</strong>
-                <p>Toggle a step to include or exclude it from execution.</p>
-              </div>
-              <div>
-                <Layers3 />
-                <strong>Retractable sidebar</strong>
-                <p>Collapse the left Library sidebar into a compact rail whenever you want more room for the stage.</p>
-              </div>
+              <div><Workflow /><strong>Drag &amp; drop operations</strong><p>Drag an algorithm from the sidebar onto the pipeline or between existing cards to insert it there.</p></div>
+              <div><ChevronDown /><strong>Reorder steps</strong><p>Drag operation cards directly to change their position, or use the arrow controls.</p></div>
+              <div><CheckCircle2 /><strong>Enable or disable</strong><p>Toggle a step to include or exclude it from execution.</p></div>
+              <div><Layers3 /><strong>Retractable sidebar</strong><p>Collapse the left Library sidebar into a compact rail whenever you want more room for the stage.</p></div>
             </div>
-            <div className="guide-note">
-              <strong>Tip</strong>
-              <span>Operation order matters: changing the sequence can change the final output.</span>
-            </div>
+            <div className="guide-note"><strong>Tip</strong><span>Operation order matters: changing the sequence can change the final output.</span></div>
           </GuideCard>
 
           <div className="guide-section-intro" id="guide-algorithms">
@@ -234,100 +165,12 @@ export function GuidePage() {
             <h2>Available algorithms</h2>
             <p>Each algorithm has its own parameters and visual explanation.</p>
           </div>
-          <GuideCard
-            number="C"
-            title="Built-in operations"
-            description="The current set of transformations included in CipherFlow."
-          >
+          <GuideCard number="C" title="Built-in operations" description="The current set of transformations included in CipherFlow.">
             <div className="guide-algorithm-list">
-              <div>
-                <span className="guide-algo-symbol">Ca</span>
-                <div>
-                  <strong>Caesar Cipher</strong>
-                  <p>Shifts letters through the alphabet using a configurable offset.</p>
-                </div>
-                <span className="guide-category">Cipher</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">13</span>
-                <div>
-                  <strong>ROT13</strong>
-                  <p>Caesar shift of 13: the same operation encrypts and decrypts.</p>
-                </div>
-                <span className="guide-category">Cipher</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">Vi</span>
-                <div>
-                  <strong>Vigenère Cipher</strong>
-                  <p>Shifts each letter by the matching letter of a repeating keyword.</p>
-                </div>
-                <span className="guide-category">Cipher</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">Az</span>
-                <div>
-                  <strong>Atbash</strong>
-                  <p>Replaces each letter with its mirror in the alphabet (A↔Z).</p>
-                </div>
-                <span className="guide-category">Cipher</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">64</span>
-                <div>
-                  <strong>Base64</strong>
-                  <p>Encodes text into Base64 or decodes Base64 back into text.</p>
-                </div>
-                <span className="guide-category">Encoding</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">0x</span>
-                <div>
-                  <strong>Hex</strong>
-                  <p>Writes each byte as two hexadecimal digits, or decodes them.</p>
-                </div>
-                <span className="guide-category">Encoding</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">01</span>
-                <div>
-                  <strong>Binary</strong>
-                  <p>Writes each byte as 8 bits, or decodes them.</p>
-                </div>
-                <span className="guide-category">Encoding</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">%</span>
-                <div>
-                  <strong>URL Encode</strong>
-                  <p>Percent-encodes characters that are not safe in a URL, or decodes them.</p>
-                </div>
-                <span className="guide-category">Encoding</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">⊕</span>
-                <div>
-                  <strong>XOR Cipher</strong>
-                  <p>Applies a bitwise XOR operation using a configurable key.</p>
-                </div>
-                <span className="guide-category">Bitwise</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">↔</span>
-                <div>
-                  <strong>Reverse Text</strong>
-                  <p>Reverses character order, with optional case swapping.</p>
-                </div>
-                <span className="guide-category">Text</span>
-              </div>
-              <div>
-                <span className="guide-algo-symbol">#</span>
-                <div>
-                  <strong>SHA-256</strong>
-                  <p>Computes a one-way 256-bit fingerprint of the text.</p>
-                </div>
-                <span className="guide-category">Hash</span>
-              </div>
+              <div><span className="guide-algo-symbol">Ca</span><div><strong>Caesar Cipher</strong><p>Shifts letters through the alphabet using a configurable offset.</p></div><span className="guide-category">Cipher</span></div>
+              <div><span className="guide-algo-symbol">64</span><div><strong>Base64</strong><p>Encodes text into Base64 or decodes Base64 back into text.</p></div><span className="guide-category">Encoding</span></div>
+              <div><span className="guide-algo-symbol">⊕</span><div><strong>XOR Cipher</strong><p>Applies a bitwise XOR operation using a configurable key.</p></div><span className="guide-category">Bitwise</span></div>
+              <div><span className="guide-algo-symbol">↔</span><div><strong>Reverse Text</strong><p>Reverses character order, with optional case swapping.</p></div><span className="guide-category">Text</span></div>
             </div>
           </GuideCard>
 
@@ -336,24 +179,12 @@ export function GuidePage() {
             <h2>Understanding animations</h2>
             <p>Animations expose the intermediate states generated by each algorithm.</p>
           </div>
-          <GuideCard
-            number="D"
-            title="Explore each execution stage"
-            description="Navigate the frames and understand the transformation logic."
-          >
+          <GuideCard number="D" title="Explore each execution stage" description="Navigate the frames and understand the transformation logic.">
             <div className="guide-steps">
-              <Step number="01" title="Select a stage">
-                Choose an operation in the Recipe panel to inspect its animation.
-              </Step>
-              <Step number="02" title="Navigate frames">
-                Use Previous stage and Next stage, or the playback controls, to move through the explanation.
-              </Step>
-              <Step number="03" title="Change playback speed">
-                Select a speed that makes the transformation easier to follow.
-              </Step>
-              <Step number="04" title="Compare intermediate data">
-                Observe the input and output of the selected stage to understand what changed.
-              </Step>
+              <Step number="01" title="Select a stage">Choose an operation in the Recipe panel to inspect its animation.</Step>
+              <Step number="02" title="Navigate frames">Use Previous stage and Next stage, or the playback controls, to move through the explanation.</Step>
+              <Step number="03" title="Change playback speed">Select a speed that makes the transformation easier to follow.</Step>
+              <Step number="04" title="Compare intermediate data">Observe the input and output of the selected stage to understand what changed.</Step>
             </div>
           </GuideCard>
 
@@ -362,27 +193,12 @@ export function GuidePage() {
             <h2>Managing recipes</h2>
             <p>Save useful operation chains and reuse them later.</p>
           </div>
-          <GuideCard
-            number="E"
-            title="Save and load a recipe"
-            description="Keep reusable chains in the Recipes sidebar section."
-          >
+          <GuideCard number="E" title="Save and load a recipe" description="Keep reusable chains in the Recipes sidebar section.">
             <div className="guide-steps">
-              <Step number="1" title="Prepare your pipeline">
-                Add and configure the operations you want to reuse.
-              </Step>
-              <Step number="2" title="Save as Recipe">
-                Choose Save as Recipe and provide a name and optional description. It appears in the <b>Recipes</b>{' '}
-                section of the sidebar.
-              </Step>
-              <Step number="3" title="Choose Replace or Add mode">
-                Use the <b>Replace / Add</b> toggle in the Recipes sidebar: <b>Replace</b> swaps your current pipeline
-                and input, while <b>Add</b> inserts the recipe&apos;s steps into your existing chain.
-              </Step>
-              <Step number="4" title="Click or drag a recipe">
-                Click a recipe to load it, or drag it onto a specific card in the pipeline to place its steps right at
-                that position.
-              </Step>
+              <Step number="1" title="Prepare your pipeline">Add and configure the operations you want to reuse.</Step>
+              <Step number="2" title="Save as Recipe">Choose Save as Recipe and provide a name and optional description. It appears in the <b>Recipes</b> section of the sidebar.</Step>
+              <Step number="3" title="Choose Replace or Add mode">Use the <b>Replace / Add</b> toggle in the Recipes sidebar: <b>Replace</b> swaps your current pipeline and input, while <b>Add</b> inserts the recipe&apos;s steps into your existing chain.</Step>
+              <Step number="4" title="Click or drag a recipe">Click a recipe to load it, or drag it onto a specific card in the pipeline to place its steps right at that position.</Step>
             </div>
           </GuideCard>
 
@@ -390,25 +206,12 @@ export function GuidePage() {
             <span className="guide-section-kicker">QUICK HELP</span>
             <h2>Frequently asked questions</h2>
             {[
-              [
-                'Does CipherFlow send my input to a server?',
-                'The current Workbench processes transformations in the browser. Saved custom recipes are stored in your browser local storage.',
-              ],
-              [
-                'Why does changing the order affect the output?',
-                'Each operation receives the previous operation’s output. A different order therefore changes the data passed to each step.',
-              ],
-              [
-                'Can I use a recipe for decoding?',
-                'Use the Decrypt control when the selected algorithms support inverse parameters. The result depends on the operations and their configuration.',
-              ],
+              ['Does CipherFlow send my input to a server?', 'The current Workbench processes transformations in the browser. Saved custom recipes are stored in your browser local storage.'],
+              ['Why does changing the order affect the output?', 'Each operation receives the previous operation’s output. A different order therefore changes the data passed to each step.'],
+              ['Can I use a recipe for decoding?', 'Use the Decrypt control when the selected algorithms support inverse parameters. The result depends on the operations and their configuration.'],
             ].map(([question, answer], index) => (
               <div className="guide-faq-item" key={question}>
-                <button
-                  type="button"
-                  onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
-                  aria-expanded={expandedFaq === index}
-                >
+                <button type="button" onClick={() => setExpandedFaq(expandedFaq === index ? null : index)} aria-expanded={expandedFaq === index}>
                   <span>{question}</span>
                   <ChevronDown size={16} className={expandedFaq === index ? 'rotated' : ''} />
                 </button>
@@ -430,11 +233,7 @@ export function GuidePage() {
                 <span>Go to the Workbench</span>
                 <ArrowRight size={15} />
               </a>
-              <button
-                type="button"
-                className="guide-back-top"
-                onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}
-              >
+              <button type="button" className="guide-back-top" onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}>
                 Back to top
               </button>
             </div>

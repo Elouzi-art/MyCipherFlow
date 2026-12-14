@@ -5,7 +5,7 @@
 
 ## Fichiers
 
-- [Rapport_03.pdf](./Rapport_03.pdf) — rapport compilé (version remise).
+- [Rapport_03.pdf](./Rapport_03.pdf) — rapport compilé (généré automatiquement à partir de la source LaTeX).
 - [main.tex](./main.tex) — source LaTeX.
 - [images/](./images/) — emplacements réservés aux captures d'écran réelles.
 
@@ -35,4 +35,4 @@ pdflatex main.tex
 pdflatex main.tex
 ```
 
-Le workflow GitHub Actions `Reports` compile aussi le PDF lorsqu'on modifie le dossier du rapport, et le propose en téléchargement dans les *artifacts* du run (voir `report/README.md`).
+Le workflow GitHub Actions du dépôt compile également le PDF lorsqu'on modifie `main.tex` ou les images du rapport.
