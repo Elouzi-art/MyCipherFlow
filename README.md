@@ -199,23 +199,101 @@ Light mode uses **Catppuccin Latte**, dark mode uses **Mocha**. The palette live
 ## Project Structure
 
 ```text
-index.html            # Landing page
-app.html              # Playground entry (React)
-guide.html            # Guide entry (React)
-src/
-├── algorithms/       # Algorithm contracts, registry, and implementations
-├── components/       # Shared UI (TopBar, SiteHeader, WorkbenchSidebar, RecipePipeline, AnimationStage, ThemeToggle...)
-├── pages/
-│   └── Guide/        # Guide content (GuidePage.tsx + guide.css)
-├── index.css         # Tailwind + Catppuccin tokens
-├── theme.ts          # Theme helper (get / set / toggle)
-├── landing.ts        # Theme switch, side TOC scroll-spy, and Matrix background for index.html
-├── App.tsx           # Playground shell and navigation
-├── GuideApp.tsx      # Guide page shell
-└── main.tsx, guide-main.tsx  # React entry points
-
-public/               # Static assets
-report/               # Progress reports and report resources
+MyCipherFlow/
+│
+├── index.html                  # Landing page
+├── app.html                    # Playground entry point (React)
+├── guide.html                  # Guide entry point (React)
+│
+├── package.json                # Dependencies and scripts
+├── package-lock.json
+├── vite.config.ts               # Vite configuration
+├── tsconfig.json                # TypeScript configuration
+├── metadata.json
+├── .gitignore
+│
+├── public/
+│   ├── favicon.ico
+│   └── favicon.svg
+│
+├── src/
+│   │
+│   ├── algorithms/             # Algorithm contracts, registry and implementations
+│   │   ├── types.ts            # Algorithm interfaces and types
+│   │   ├── registry.ts         # Algorithm registry
+│   │   ├── base64.tsx          # Base64 encoding / decoding
+│   │   ├── caesar.tsx          # Caesar cipher
+│   │   ├── reverse.tsx         # Reverse transformation
+│   │   └── xor.tsx             # XOR transformation
+│   │
+│   ├── components/             # Shared React UI components
+│   │   ├── AddOperationModal.tsx
+│   │   ├── AnimationStage.tsx
+│   │   ├── IOPanels.tsx
+│   │   ├── PresetsView.tsx
+│   │   ├── RecipePipeline.tsx
+│   │   ├── SiteHeader.tsx
+│   │   ├── ThemeToggle.tsx
+│   │   ├── TopBar.tsx
+│   │   └── WorkbenchSidebar.tsx
+│   │
+│   ├── pages/
+│   │   └── Guide/
+│   │       ├── GuidePage.tsx    # Interactive guide content
+│   │       └── guide.css        # Guide-specific styles
+│   │
+│   ├── App.tsx                  # Main Playground application
+│   ├── GuideApp.tsx             # Guide application shell
+│   │
+│   ├── main.tsx                 # Playground React entry point
+│   ├── guide-main.tsx           # Guide React entry point
+│   │
+│   ├── index.css                # Global styles, Tailwind and theme tokens
+│   ├── theme.ts                 # Theme management (get / set / toggle)
+│   └── landing.ts               # Landing page interactions:
+│                                # theme switch, TOC scroll-spy,
+│                                # Matrix background
+│
+├── report/
+│   ├── README.md                # Reports documentation and guidelines
+│   │
+│   ├── Rapport_01/
+│   │   └── ...
+│   │
+│   ├── Rapport_02/
+│   │   ├── assets/
+│   │   │   ├── branding/
+│   │   │   └── images/
+│   │   ├── main.tex
+│   │   ├── report.tex
+│   │   └── ...
+│   │
+│   ├── Rapport_03/
+│   │   ├── assets/
+│   │   │   └── branding/
+│   │   ├── images/
+│   │   ├── main.tex
+│   │   ├── README.md
+│   │   └── ...
+│   │
+│   ├── Rapport_04/
+│   │   ├── assets/
+│   │   │   └── branding/
+│   │   ├── images/
+│   │   ├── main.tex
+│   │   ├── README.md
+│   │   └── ...
+│   │
+│   └── Rapport_05/
+│       ├── assets/
+│       │   └── branding/
+│       ├── images/
+│       ├── README.md
+│       └── ...
+│
+└── .github/
+    └── workflows/
+        └── build-report-03.yml  # Report 03 build workflow
 ```
 
 ## Project Reports
